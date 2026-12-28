@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Liquid lens practice</title>
+<meta name="description" content="An interactive practice bench for the Class 12 physics experiment finding the refractive index of a liquid using a convex lens and a plane mirror. Move an optical needle up and down above a lens lying on a mirror, remove parallax between the needle tip and its inverted image as seen from above, read heights on a magnified vertical scale, repeat with a few drops of liquid under the lens, then calculate n = 2 − f1/F.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121416);--ink:light-dark(#17191c,#ebe8e2);--mut:light-dark(#596067,#a3a9b0);--rule:light-dark(#dfe3ec,#2a2f35);--pen:light-dark(#1f3fa6,#a8bbff);--red:#e0362c;--ok:light-dark(#137a37,#66d491);--bad:light-dark(#c02a20,#ff8a80);--bench:#14202B;--pan:#1F2E3A;--brass:#d9b450}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+button{font:600 15px Inter,system-ui,sans-serif;min-height:44px;padding:8px 14px;border:0;border-radius:8px;background:#eceae4;color:#1c1f22;cursor:pointer}
+button:hover{background:#fff}
+button.pri{background:var(--brass)}
+button.pri:hover{background:#ebc864}
+button:focus-visible,input:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+.top{background:var(--bench);color:#f3f1ec;padding:22px max(4vw,16px) 16px}
+.in{max-width:1400px;margin:auto}
+.top .in{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
+h1{font-size:clamp(30px,4.2vw,46px);line-height:1.05;margin:0;font-weight:800}
+.tag{font-size:14px;color:var(--brass);margin:0 0 6px}
+.aim{margin:8px 0 0;color:#c9c6bf;max-width:62ch}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+main{background:var(--bench);padding:0 max(4vw,16px) 28px}
+.lab{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:20px;align-items:start}
+@media(max-width:1000px){.lab{grid-template-columns:minmax(0,1fr)}}
+#bench{width:100%;height:auto;display:block;touch-action:none;user-select:none;-webkit-user-select:none;border-radius:10px}
+.side{color:#f3f1ec;display:grid;gap:14px}
+.side h2{font-size:17px;margin:0 0 8px}
+.pan{background:var(--pan);border-radius:10px;padding:14px 16px}
+#status{margin:0;font-size:16px;display:grid;gap:2px}#status b{color:var(--brass)}
+#steps{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+#steps li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px;font-size:15px;color:#b9b6b0}
+#steps li b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;border:2px solid #5d6369;font-size:13px}
+#steps li.done{color:#f3f1ec}#steps li.done b{background:#66d491;border-color:#66d491;color:#14301f}
+#steps li.cur{color:#fff}#steps li.cur b{border-color:var(--brass);color:var(--brass)}
+#steps li small{display:block;color:#d6d2c8;font-size:14px;margin-top:2px}
+.ctl{display:grid;gap:10px}
+.ctl h2{margin:0}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row button{flex:1 1 auto}
+.nud{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;align-items:center;font-size:15px;color:#d6d2c8}
+.tog{display:flex;gap:10px;align-items:center;font-size:15px;color:#d6d2c8;min-height:44px;cursor:pointer}
+.tog input{width:20px;height:20px;accent-color:var(--brass)}
+#log{margin:0;padding:0;list-style:none;display:grid;gap:8px;font-size:15px}
+#log li{padding-left:12px;border-left:3px solid #5d6369;color:#d6d2c8}
+#log li:first-child{color:#fff}
+#log li.warn{border-color:var(--red)}#log li.good{border-color:#66d491}
+.obs{padding:32px max(4vw,16px) 48px;background:var(--bg)}
+.obs h2{font-size:clamp(26px,3vw,34px);line-height:1.1;margin:0}
+.obs h3{font-size:19px;margin:26px 0 4px}
+.head{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:baseline;margin-bottom:14px}
+.formula{font:700 22px Kalam,cursive;color:var(--pen);margin:0}
+.cols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:32px;align-items:start}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+table{border-collapse:collapse;width:100%}
+th{font-size:14px;font-weight:600;color:var(--mut);text-align:left;padding:6px 6px;border-bottom:2px solid var(--ink);vertical-align:bottom}
+td{border-bottom:1px solid var(--rule);padding:4px 6px;font:20px Kalam,cursive;color:var(--pen)}
+input.v{width:100%;max-width:96px;font:20px Kalam,cursive;color:var(--pen);background:transparent;border:0;border-bottom:2px dashed var(--rule);padding:4px 2px;min-height:40px}
+input.v.ok{border-bottom:2px solid var(--ok)}input.v.bad{border-bottom:2px solid var(--bad)}
+td.st{font:700 20px Inter,sans-serif;width:30px}
+.st.ok{color:var(--ok)}.st.bad{color:var(--bad)}
+.consts{font:20px Kalam,cursive;color:var(--pen);margin:0 0 8px}
+#notes{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+#notes li{padding-left:12px;border-left:3px solid var(--bad)}
+#notes li.ok{border-color:var(--ok)}
+.res{font:22px Kalam,cursive;color:var(--pen);display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:6px}
+.res input.v{width:110px;font-size:22px}
+.res .st{font:700 20px Inter,sans-serif}
+#verdict{margin-top:16px}
+.big{font:800 clamp(30px,4.5vw,48px)/1.1 Inter,sans-serif;color:var(--red);margin:6px 0}
+.side2 h3{font-size:18px;margin:22px 0 6px}
+.side2 ul{margin:0;padding-left:20px}
+.side2 p,.side2 li{color:var(--mut)}
+.mut{color:var(--mut);font-size:14px}
+@media(max-width:700px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:9em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8.5em;margin-inline-start:-9em;white-space:normal;font:14px Inter,sans-serif;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<style>
+#eyer{width:100%;accent-color:var(--brass)}
+.nud{grid-template-columns:60px 1fr 1fr}
+td.lab{font:16px Inter,sans-serif;color:var(--ink)}
+</style>
+<style id="lab-theme">
+:root{--bg:light-dark(#F3F5F7,#121A21);--ink:light-dark(#14202B,#E8EDF1);--mut:light-dark(#44525F,#A9B6C1);--rule:light-dark(#D6DDE3,#2A3742);--red:#C2410C;--bench:#14202B;--pan:#1F2E3A;--brass:#5EEAD4}
+body{font-family:Inter,system-ui,sans-serif}
+h1,h2,h3,.big,.top h1{font-family:'Space Grotesk',Inter,sans-serif;letter-spacing:-.01em}
+h1{font-weight:700}
+.tag{text-transform:uppercase;letter-spacing:.08em;font-size:13px;font-weight:600}
+button{border-radius:10px;background:#FFFFFF;color:#14202B;border:1px solid #C3CDD5}
+button:hover{background:#E9EEF2}
+button.pri{background:#5EEAD4;color:#0B2A27;border-color:#5EEAD4}
+button.pri:hover{background:#8DF0E0}
+.pan{border-radius:14px}
+#bench{border-radius:14px}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div>
+    <p class="tag">Experiment 7 · Section B</p>
+    <h1>Refractive index of a liquid</h1>
+    <p class="aim">Find the refractive index of a liquid using a convex lens and a plane mirror. Find the focal length f₁ of the lens alone, then F with a few drops of liquid under it (forming a plano-concave liquid lens), and use n = 2 − f₁/F.</p>
+  </div>
+  <div class="acts"><button id="newx">New lens and liquid</button><button id="reset">Reset bench</button></div>
+</div></header>
+
+<main><div class="in lab">
+<svg id="bench" viewBox="0 0 1000 640" role="img" aria-label="Iron stand holding an optical needle above a convex lens lying on a plane mirror, a vertical half-metre scale, a top-down view of the needle tip and its image, and magnified scales">
+  <defs>
+    <radialGradient id="gTop" cx=".45" cy=".4" r=".8"><stop offset="0" stop-color="#d4d4d2"/><stop offset="1" stop-color="#a9a9a6"/></radialGradient>
+    <linearGradient id="gRodV" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f2f2f2"/><stop offset=".5" stop-color="#9a9a9a"/><stop offset="1" stop-color="#5a5a5a"/></linearGradient>
+    <linearGradient id="gRod" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2f2f2"/><stop offset=".5" stop-color="#9a9a9a"/><stop offset="1" stop-color="#5a5a5a"/></linearGradient>
+    <linearGradient id="gBase" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4e55"/><stop offset="1" stop-color="#202226"/></linearGradient>
+    <linearGradient id="gMir" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cfd8df"/><stop offset=".5" stop-color="#ffffff"/><stop offset="1" stop-color="#aebbc6"/></linearGradient>
+    <linearGradient id="gGlass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6f5ff" stop-opacity=".9"/><stop offset="1" stop-color="#8fc6f0" stop-opacity=".75"/></linearGradient>
+    <linearGradient id="gView" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef1f4"/><stop offset="1" stop-color="#c9ced4"/></linearGradient>
+    <linearGradient id="gNeedle" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a6e74"/><stop offset=".4" stop-color="#f4f6f8"/><stop offset="1" stop-color="#3a3d42"/></linearGradient>
+    <radialGradient id="gLens" cx=".4" cy=".2" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <clipPath id="clipV"><rect x="690" y="24" width="290" height="180" rx="10"/></clipPath>
+    <clipPath id="clipH"><rect x="700" y="262" width="110" height="300" rx="8"/></clipPath>
+    <clipPath id="clipT"><rect x="850" y="262" width="110" height="160" rx="8"/></clipPath>
+    <filter id="sh" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="5" dy="7" stdDeviation="4" flood-color="#000" flood-opacity=".35"/></filter>
+    <filter id="blur"><feGaussianBlur stdDeviation="1.2"/></filter>
+  </defs>
+  <rect width="1000" height="640" fill="url(#gTop)"/>
+
+  <g font-size="14" fill="#2e2e2e">
+    <text x="200" y="46" font-weight="700" font-size="15">On the bench</text>
+    <text x="200" y="68">Drag the needle’s clamp up and down (or use the</text>
+    <text x="200" y="86">1 mm buttons). Look down from above in the view</text>
+    <text x="200" y="104">window and remove parallax between the needle tip</text>
+    <text x="200" y="122">and the tip of its inverted image.</text>
+  </g>
+
+  <g filter="url(#sh)">
+    <path d="M70 584 L92 566 H560 L540 584 Z" fill="#5a5f66"/>
+    <rect x="70" y="584" width="470" height="22" fill="url(#gBase)"/>
+    <rect x="142" y="40" width="14" height="530" fill="url(#gRodV)"/>
+  </g>
+  <g filter="url(#sh)"><rect x="330" y="572" width="280" height="10" fill="url(#gMir)" stroke="#8a98a5"/></g>
+  <text x="600" y="600" font-size="12" fill="#2e2e2e" text-anchor="end">plane mirror</text>
+  <g id="lens"></g>
+  <g id="vscale"></g>
+  <g id="needle" data-n="1" style="cursor:ns-resize"></g>
+
+  <g filter="url(#sh)"><rect x="690" y="24" width="290" height="180" rx="10" fill="#2b2f34"/></g>
+  <g clip-path="url(#clipV)" id="view" style="cursor:ns-resize"><rect x="690" y="24" width="290" height="180" fill="url(#gView)"/><g id="vcont"></g><rect x="690" y="24" width="290" height="180" fill="url(#gLens)" pointer-events="none"/></g>
+  <rect x="690" y="24" width="290" height="180" rx="10" fill="none" stroke="#2b2f34" stroke-width="4"/>
+  <text x="690" y="222" font-size="13" font-weight="700" fill="#2e2e2e">View from above (eye 30 cm above the tip)</text>
+
+  <g id="insets"></g>
+  <text id="easy" x="840" y="610" font-size="16" font-weight="700" fill="#1a1a1a" text-anchor="middle"></text>
+</svg>
+
+<aside class="side">
+  <div class="pan"><div id="status"></div></div>
+  <div class="pan"><h2>Procedure</h2><ol id="steps"></ol></div>
+  <div class="pan ctl">
+    <h2>Controls</h2>
+    <div class="nud">Needle <button data-d="-0.1">▼ 1 mm</button><button data-d="0.1">▲ 1 mm</button></div>
+    <div class="nud"> <button data-d="-1">▼ 1 cm</button><button data-d="1">▲ 1 cm</button></div>
+    <div class="row"><button id="liq" class="pri">Put liquid under the lens</button></div>
+    <label class="tog"><input type="checkbox" id="sway"> Sway my eye side to side</label>
+    <label class="tog" style="display:grid;gap:4px">Eye position<input type="range" id="eyer" min="-1" max="1" step="0.01" value="0"></label>
+    <label class="tog"><input type="checkbox" id="assist"> Show heights as numbers (easy mode)</label>
+  </div>
+  <div class="pan"><h2>Lab assistant</h2><ul id="log"></ul></div>
+</aside>
+</div></main>
+
+<section class="obs"><div class="in">
+  <div class="head"><h2>Observations</h2><p class="formula">f = (x₁ + x₂) / 2 &nbsp;·&nbsp; n = 2 − f₁ / F</p></div>
+  <div class="cols">
+    <div>
+      <div class="scroll"><table class="stack"><thead><tr><th>Arrangement</th><th>x₁: tip to top of lens (cm)</th><th>x₂: tip to mirror (cm)</th><th>Focal length (cm)</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
+      <p class="mut">Read the heights on the magnified scales (zero at the mirror). x₁ = tip height − height of the top of the lens; x₂ = tip height.</p>
+      <div class="row"><button id="checkt" class="pri">Check my table</button></div>
+      <ul id="notes"></ul>
+      <h3>Calculation</h3>
+      <div class="res">n = 2 − f₁ / F = <input class="v" id="mN" inputmode="decimal" autocomplete="off" aria-label="Refractive index of the liquid"> <span class="st" id="sN"></span></div>
+      <div class="row" style="margin-top:12px"><button id="final" class="pri">Check result</button></div>
+      <div id="verdict"></div>
+    </div>
+    <div class="side2">
+      <h3 style="margin-top:0">Theory</h3>
+      <p>The lens on the mirror sends light back along its own path only when the needle is at the focus: then the inverted image forms right at the needle, with no parallax. So the needle’s height above the lens gives f.</p>
+      <p>Liquid under the lens forms a plano-concave liquid lens (f₂). For the combination, 1/F = 1/f₁ + 1/f₂, and with R = f₁ the lens maker’s formula gives n = 2 − f₁/F.</p>
+      <h3>Removing parallax</h3>
+      <p>Move your eye. If the tips separate, the one farther from your eye (lower down) moves <em>with</em> your eye. If the image moves with your eye, it’s below the needle: lower the needle.</p>
+      <h3>Precautions</h3>
+      <ul><li>The liquid should be transparent; take only a few drops so the layer isn’t thick.</li><li>The lens and mirror should be clean.</li><li>Keep the same face of the lens on top in both arrangements.</li></ul>
+      <h3>Sources of error</h3>
+      <ul><li>The liquid may not be quite transparent.</li><li>The parallax may not be fully removed.</li></ul>
+      <p class="mut">Each new set has a random lens focal length and a random liquid, hidden until you finish.</p>
+    </div>
+  </div>
+</div></section>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const NS='http://www.w3.org/2000/svg';
+const svg=$('#bench');
+const Y0=572,PY=15,TX=470,EYE=30,K=4200;
+const cy=h=>Y0-h*PY, toH=y=>(Y0-y)/PY;
+const STEPS=[
+ ['p1','Without liquid: remove parallax','Move the needle up or down until its tip and the image tip stay together as your eye moves.'],
+ ['liq','Put a few drops of liquid under the lens','Press “Put liquid under the lens”.'],
+ ['p2','With liquid: remove parallax again','The focal length is now longer, so raise the needle.'],
+ ['tbl','Fill in the table','Read the tip height and the height of the top of the lens on the magnified scales, for both arrangements.'],
+ ['n','Calculate n','n = 2 − f₁ / F.']];
+
+const rows0=()=>({a:{x1:'',x2:'',f:''},b:{x1:'',x2:'',f:''}});
+const newSet=()=>({f1:+(9+Math.random()*5).toFixed(2),n:+(1.31+Math.random()*.16).toFixed(3),t:+(.5+Math.random()*.3).toFixed(2)});
+const fresh=()=>Object.assign({h:20,liq:false,rows:rows0(),res:{n:''},assist:false,sway:true,eye:0,done:{},seen:{},log:[]},newSet());
+let S, drag=null, said={}, t0=performance.now(), im=null;
+
+const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+const fmt=(n,d=2)=>(+n).toFixed(d);
+const r2=v=>Math.round(v*100)/100;
+const focal=()=>S.liq?S.f1/(2-S.n):S.f1;
+const arr=()=>S.liq?'b':'a';
+
+function say(t,k='',once){if(once){if(said[once])return;said[once]=1}
+ if(S.log[0]&&S.log[0].t===t)return;S.log.unshift({t,k});S.log=S.log.slice(0,6);renderLog()}
+function renderLog(){const ul=$('#log');ul.replaceChildren(...S.log.map(m=>{const li=document.createElement('li');li.textContent=m.t;if(m.k)li.className=m.k;return li}))}
+
+{const g=$('#vscale');const s=el('g',{filter:'url(#sh)'},g);el('rect',{x:630,y:cy(36)-6,width:30,height:36*PY+16,fill:'#f3ead2',stroke:'#b9a77a'},s);
+ for(let c=0;c<=36;c++){const y=cy(c),L=c%10===0?12:c%5===0?8:5;el('line',{x1:630,y1:y,x2:630+L,y2:y,stroke:'#333','stroke-width':.8},g);
+  if(c%5===0)el('text',{x:657,y:y+3,'font-size':9,'text-anchor':'end',fill:'#222'},g).textContent=c}
+ el('text',{x:645,y:cy(36)-12,'font-size':11,fill:'#333','text-anchor':'middle'},g).textContent='cm'}
+function drawLens(){const g=$('#lens');g.replaceChildren();const tp=S.t*PY,top=Y0-tp;
+ if(S.liq)el('path',{d:`M${TX-110} ${Y0} Q${TX-90} ${Y0-5} ${TX-78} ${Y0-2} L${TX+78} ${Y0-2} Q${TX+90} ${Y0-5} ${TX+110} ${Y0} Z`,fill:'#7cc4ff',opacity:.7},g);
+ el('path',{d:`M${TX-80} ${Y0-tp/2} Q${TX} ${top-tp*.6} ${TX+80} ${Y0-tp/2} Q${TX} ${Y0+tp*.6} ${TX-80} ${Y0-tp/2} Z`,fill:'url(#gGlass)',stroke:'#5b8fb8','stroke-width':1.2,filter:'url(#sh)'},g);
+ el('text',{x:TX-100,y:Y0-20,'font-size':12,fill:'#2e2e2e','text-anchor':'end'},g).textContent='convex lens';
+ if(S.liq)el('text',{x:TX+112,y:Y0-8,'font-size':12,fill:'#1f6fb0'},g).textContent='liquid'}
+function drawNeedle(){const g=$('#needle'),y=cy(S.h);g.replaceChildren();const s=el('g',{filter:'url(#sh)'},g);
+ el('rect',{x:136,y:y-14,width:28,height:28,rx:3,fill:'#2b2b2d'},s);
+ el('circle',{cx:170,cy:y,r:6,fill:'#555'},s);
+ el('rect',{x:164,y:y-4,width:210,height:8,fill:'url(#gRod)'},s);
+ el('rect',{x:370,y:y-6,width:18,height:12,rx:2,fill:'#2b2b2d'},s);
+ el('path',{d:`M388 ${y-1.6} L${TX} ${y} L388 ${y+1.6} Z`,fill:'#4b4f55'},s);
+ el('rect',{x:130,y:y-26,width:350,height:52,fill:'transparent'},g);
+ el('text',{x:400,y:y-12,'font-size':12,'font-weight':700,fill:'#222'},g).textContent='optical needle';
+ el('title',{},g).textContent='Drag the needle up or down'}
+function vInset(x0,y0,W,H,clip,center,lab,mark){const g=$('#insets');el('text',{x:x0,y:y0-8,'font-size':12,'font-weight':700,fill:'#2e2e2e'},g).textContent=lab;
+ el('rect',{x:x0+3,y:y0+4,width:W,height:H,rx:8,fill:'#000',opacity:.25},g);
+ const c=el('g',{'clip-path':`url(#${clip})`},g);el('rect',{x:x0,y:y0,width:W,height:H,fill:'#f3ead2'},c);
+ const cyy=y0+H/2,P=40;
+ for(let mm=Math.floor((center-H/2/P)*10)-1;mm<=Math.ceil((center+H/2/P)*10)+1;mm++){if(mm<0)continue;const y=cyy-(mm/10-center)*P,L=mm%10===0?30:mm%5===0?20:11;
+  el('line',{x1:x0,y1:y,x2:x0+L,y2:y,stroke:'#222','stroke-width':mm%10===0?1.5:.9},c);
+  if(mm%10===0)el('text',{x:x0+W-14,y:y+5,'font-size':16,'font-weight':600,'text-anchor':'end',fill:'#222'},c).textContent=mm/10}
+ el('line',{x1:x0,y1:cyy,x2:x0+W,y2:cyy,stroke:'#e0362c','stroke-width':1.4},c);
+ el('text',{x:x0+34,y:cyy-4,'font-size':10,fill:'#a33'},c).textContent=mark;
+ el('rect',{x:x0,y:y0,width:W,height:H,fill:'url(#gLens)'},c);
+ el('rect',{x:x0,y:y0,width:W,height:H,rx:8,fill:'none',stroke:'#2b2b2d','stroke-width':3},g)}
+function drawInsets(){$('#insets').replaceChildren();
+ vInset(700,262,110,300,'clipH',S.h,'Scale at needle tip','tip');
+ vInset(850,262,110,160,'clipT',S.t,'Scale at top of lens','lens top');
+ $('#easy').textContent=S.assist?`tip = ${fmt(S.h)} cm · lens top = ${fmt(S.t)} cm`:''}
+
+/* lens on mirror = concave mirror of focal length f/2 */
+function image(){const F=focal(),x=S.h-S.t/2,fe=F/2;if(x<=fe*1.02)return {virt:true};
+ const xi=x*fe/(x-fe),hi=xi+S.t/2,d=hi-S.h;return {d,m:xi/x,dI:EYE-d}}
+const tolP=h=>Math.max(.25,.012*h);
+
+function update(){im=image();const i=im;
+ if(i.virt)say('With the needle this close to the lens there’s no real image to see. Raise the needle.','warn','virt');
+ else if(i.dI<=4)say('The image is up near your eye, out of focus. Lower the needle.','','eye');
+ else if(Math.abs(i.d)<=tolP(S.h)){S.seen[arr()]=r2(S.h);say(`No parallax${S.liq?' with the liquid':''}: the tips stay together as your eye moves. Read the tip height and the top of the lens on the magnified scales.`,'good','np'+arr()+Math.round(S.h*2))}
+ else if(Math.abs(i.d)<12)say('Watch the two tips as your eye moves. The lower one (farther from your eye) moves with your eye.','','how');
+ $('#liq').textContent=S.liq?'Take the liquid away':'Put liquid under the lens';
+ $('#status').innerHTML=`<span>Arrangement: <b>${S.liq?'with liquid':'without liquid'}</b></span><span>Eye ${S.sway?'<b>swaying</b>':'held still'}</span>`;
+ drawLens();drawNeedle();drawInsets();steps();save()}
+function steps(){const d=S.done;const lv={p1:!!S.seen.a,liq:S.liq||!!S.seen.b,p2:!!S.seen.b,tbl:!!d.tbl,n:!!d.n};let cur=false;
+ $('#steps').innerHTML=STEPS.map(([k,t,h],n)=>{const dn=lv[k];let c=dn?'done':'';if(!dn&&!cur){cur=true;c='cur'}return `<li class="${c}"><b>${dn?'✓':n+1}</b><span>${t}${c==='cur'?`<small>${h}</small>`:''}</span></li>`}).join('')}
+function save(){try{localStorage.setItem('mb7',JSON.stringify(S))}catch(e){}}
+
+const still=matchMedia('(prefers-reduced-motion: reduce)');
+function tick(now){if(S.sway&&!still.matches){S.eye=Math.sin((now-t0)/700);$('#eyer').value=S.eye.toFixed(2)}
+ const g=$('#vcont');g.replaceChildren();const e=S.eye,C=835,Y=114,i=im;const yn=Y-e*12;
+ el('circle',{cx:C,cy:Y,r:70,fill:'#dfe9f1',opacity:.6},g);
+ if(i&&!i.virt&&i.dI>4){const yi=yn+e*K*(1/EYE-1/i.dI),w=Math.max(2.5,Math.min(10,4*i.m)),bl=Math.min(4,Math.abs(i.d)*.15);
+  const k=el('g',{opacity:.9},g);if(bl>.4)k.setAttribute('filter','url(#blur)');
+  el('rect',{x:C+w*1.6,y:yi-w/2,width:150,height:w,fill:'url(#gNeedle)'},k);el('path',{d:`M${C+w*1.6} ${yi-w/2} L${C} ${yi} L${C+w*1.6} ${yi+w/2} Z`,fill:'#9aa0a7'},k);
+  el('text',{x:C+60,y:yi-10,'font-size':11,fill:'#444'},g).textContent='image'}
+ else el('text',{x:C+70,y:60,'font-size':12,fill:'#555','text-anchor':'middle'},g).textContent='no clear image';
+ el('rect',{x:690,y:yn-3,width:C-5-690,height:6,fill:'url(#gNeedle)'},g);el('path',{d:`M${C-5} ${yn-3} L${C} ${yn} L${C-5} ${yn+3} Z`,fill:'#555'},g);
+ el('text',{x:700,y:yn+18,'font-size':11,fill:'#444'},g).textContent='needle';
+ requestAnimationFrame(tick)}
+
+const pt=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())};
+const setH=v=>{S.h=r2(Math.max(2,Math.min(35,v)))};
+let vdrag=false;
+svg.addEventListener('pointerdown',e=>{if(e.target.closest('#needle')){e.preventDefault();drag={off:toH(pt(e).y)-S.h};try{svg.setPointerCapture(e.pointerId)}catch(_){}return}
+ if(e.target.closest('#view')){vdrag=true;S.sway=false;$('#sway').checked=false;viewEye(e);try{svg.setPointerCapture(e.pointerId)}catch(_){}update()}});
+function viewEye(e){const p=pt(e);S.eye=Math.max(-1,Math.min(1,(p.y-114)/80));$('#eyer').value=S.eye}
+svg.addEventListener('pointermove',e=>{if(drag){setH(toH(pt(e).y)-drag.off);update()}else if(vdrag)viewEye(e)});
+const end=()=>{drag=null;vdrag=false};svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
+addEventListener('keydown',e=>{if((e.key==='ArrowUp'||e.key==='ArrowDown')&&!(e.target instanceof HTMLInputElement)){e.preventDefault();setH(S.h+(e.key==='ArrowDown'?-1:1)*(e.shiftKey?1:.1));update()}});
+document.querySelectorAll('.nud [data-d]').forEach(b=>b.onclick=()=>{setH(S.h+ +b.dataset.d);update()});
+$('#liq').onclick=()=>{S.liq=!S.liq;say(S.liq?'A few drops of liquid are now between the lens and the mirror, forming a plano-concave liquid lens. Find the no-parallax position again.':'Liquid removed; the lens and mirror are wiped clean.');update()};
+$('#sway').onchange=e=>{S.sway=e.target.checked;update()};
+$('#eyer').oninput=e=>{S.sway=false;$('#sway').checked=false;S.eye=+e.target.value;update()};
+$('#assist').onchange=e=>{S.assist=e.target.checked;update()};
+
+const F=['x1','x2','f'];
+const inp=(id,lab,cls)=>`<input class="v ${cls||''}" id="${id}" inputmode="decimal" autocomplete="off" aria-label="${lab}">`;
+function renderTable(){$('#tb').innerHTML=[['a','Without liquid','f₁ ='],['b','With liquid','F =']].map(([k,lab,fl])=>{const r=S.rows[k],c=r.c||{};
+ return `<tr><td class="lab">${lab}</td><td>${inp(k+'x1',lab+' x1',c.x1)}</td><td>${inp(k+'x2',lab+' x2',c.x2)}</td><td><span style="white-space:nowrap">${fl} ${inp(k+'f',lab+' focal length',c.f)}</span></td><td class="st ${r.st||''}">${r.st==='ok'?'✓':r.st==='bad'?'✗':''}</td></tr>`}).join('');
+ for(const k of ['a','b'])F.forEach(f=>{$('#'+k+f).value=S.rows[k][f]})}
+$('#tb').addEventListener('input',e=>{const n=e.target,k=n.id[0],f=n.id.slice(1);S.rows[k][f]=n.value;n.classList.remove('ok','bad');save()});
+function checkTable(){const notes=[];let ok=0;
+ for(const [k,lab] of [['a','Without liquid'],['b','With liquid']]){const r=S.rows[k];r.st='';r.c={};if(F.every(f=>r[f]===''))continue;r.st='bad';
+  const [x1,x2,f]=F.map(q=>parseFloat(r[q])),seen=S.seen[k],Ft=k==='a'?S.f1:S.f1/(2-S.n),ht=Ft+S.t/2;
+  if(seen===undefined){notes.push(`${lab}: you haven’t removed parallax in this arrangement yet.`);r.c.x2='bad';continue}
+  if(!(Math.abs(x2-ht)<=Math.max(.3,.02*ht))){notes.push(`${lab}: x₂ isn’t the no-parallax height of the tip. Remove parallax again and read the tip on the magnified scale.`);r.c.x2='bad';continue}
+  r.c.x2='ok';
+  if(!(Math.abs(x1-(x2-S.t))<=.12)){notes.push(`${lab}: x₁ = tip height − height of the top of the lens. Read the top of the lens on its magnified scale.`);r.c.x1='bad';continue}
+  r.c.x1='ok';
+  if(!(Math.abs(f-(x1+x2)/2)<=.06)){notes.push(`${lab}: the focal length is the mean of x₁ and x₂.`);r.c.f='bad';continue}
+  r.c.f='ok';r.st='ok';ok++}
+ if(ok===2){S.done.tbl=1;notes.push('ok|Both rows are right. Now calculate n.')}else notes.push(`ok|${ok} of 2 rows correct.`);
+ renderTable();$('#notes').innerHTML='';notes.forEach(t=>{const li=document.createElement('li');if(t.startsWith('ok|')){li.className='ok';t=t.slice(3)}li.textContent=t;$('#notes').appendChild(li)});
+ steps();save()}
+$('#checkt').onclick=checkTable;
+$('#mN').oninput=e=>{S.res.n=e.target.value;e.target.classList.remove('ok','bad');$('#sN').textContent='';save()};
+$('#final').onclick=()=>{checkTable();const v=$('#verdict');v.replaceChildren();const p=t=>{const e=document.createElement('p');e.textContent=t;v.appendChild(e);return e};
+ if(!S.done.tbl){p('First get both rows of the table right.').style.color='var(--bad)';return}
+ const f1=parseFloat(S.rows.a.f),Fv=parseFloat(S.rows.b.f),ne=2-f1/Fv,n=parseFloat(S.res.n),ok=Math.abs(n-ne)<=.01;
+ $('#mN').classList.toggle('ok',ok);$('#mN').classList.toggle('bad',!ok);$('#sN').className='st '+(ok?'ok':'bad');$('#sN').textContent=ok?'✓':'✗';
+ if(!ok){p(`n = 2 − f₁ / F = 2 − ${f1} / ${Fv}. Work it out to 2 decimal places.`).style.color='var(--bad)';return}
+ S.done.n=1;steps();save();const err=Math.abs(n-S.n)/S.n*100;
+ p('Result');p(`n = ${fmt(n)}`).className='big';
+ p(`This liquid’s true refractive index was ${fmt(S.n,3)}, so your error is ${err.toFixed(1)} %. ${err<3?'Good work.':'Remove parallax more carefully: small errors in F change n a lot.'}`);
+ const btn=document.createElement('button');btn.className='pri';btn.textContent='Practise again with a new lens and liquid';btn.onclick=newOne;v.appendChild(btn)};
+
+function newOne(){Object.assign(S,newSet());S.rows=rows0();S.res={n:''};S.seen={};S.done={};S.liq=false;said={};
+ $('#mN').value='';$('#mN').classList.remove('ok','bad');$('#sN').textContent='';$('#verdict').replaceChildren();$('#notes').replaceChildren();renderTable();
+ say('A new lens and a new liquid are on the bench.','good');update();scrollTo({top:0,behavior:'smooth'})}
+$('#newx').onclick=newOne;
+$('#reset').onclick=()=>{S=fresh();said={};init();say('Bench cleared. Start without liquid: find the no-parallax position.')};
+
+function init(){$('#assist').checked=S.assist;$('#sway').checked=S.sway;$('#eyer').value=S.eye;$('#mN').value=S.res.n||'';renderTable();renderLog();update()}
+function loadSaved(){try{const d=JSON.parse(localStorage.getItem('mb7'));if(d&&d.rows)return d}catch(e){}return null}
+const start=d=>{S=Object.assign(fresh(),d||{});init();
+ if(!d)say('Start without liquid. Move the needle up or down and watch the view from above until the needle tip and its image tip stay together.')};
+start(loadSaved());
+requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>

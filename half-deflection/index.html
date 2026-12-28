@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Half deflection practice</title>
+<meta name="description" content="An interactive practice bench for the Class 12 physics experiment finding the resistance of a galvanometer by the half-deflection method and its figure of merit. Wire a battery, high resistance box, shunt box, two plug keys and a galvanometer with white leads, pull plugs to set R and S, read the deflection on a large galvanometer dial, then fill in and check the observation table. A virtual physics lab drawn as a 3D-style lab bench.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121416);--ink:light-dark(#17191c,#ebe8e2);--mut:light-dark(#596067,#a3a9b0);--rule:light-dark(#dfe3ec,#2a2f35);--pen:light-dark(#1f3fa6,#a8bbff);--red:#e0362c;--ok:light-dark(#137a37,#66d491);--bad:light-dark(#c02a20,#ff8a80);--bench:#14202B;--pan:#1F2E3A;--brass:#d9b450}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+button{font:600 15px Inter,system-ui,sans-serif;min-height:44px;padding:8px 16px;border:0;border-radius:8px;background:#eceae4;color:#1c1f22;cursor:pointer}
+button:hover{background:#fff}
+button.pri{background:var(--brass)}
+button.pri:hover{background:#ebc864}
+button:focus-visible,input:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+.top{background:var(--bench);color:#f3f1ec;padding:22px max(4vw,16px) 16px}
+.in{max-width:1400px;margin:auto}
+.top .in{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
+h1{font-size:clamp(30px,4.2vw,46px);line-height:1.05;margin:0;font-weight:800}
+.tag{font-size:14px;color:var(--brass);margin:0 0 6px}
+.aim{margin:8px 0 0;color:#c9c6bf;max-width:62ch}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+main{background:var(--bench);padding:0 max(4vw,16px) 28px}
+.lab{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:20px;align-items:start}
+@media(max-width:1000px){.lab{grid-template-columns:minmax(0,1fr)}}
+#bench{width:100%;height:auto;display:block;touch-action:manipulation;user-select:none;-webkit-user-select:none;border-radius:10px}
+.side{color:#f3f1ec;display:grid;gap:14px}
+.side h2{font-size:17px;margin:0 0 8px}
+.pan{background:var(--pan);border-radius:10px;padding:14px 16px}
+#status{margin:0;font-size:16px;display:grid;gap:2px}#status b{color:var(--brass)}
+#steps{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+#steps li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px;font-size:15px;color:#b9b6b0}
+#steps li b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;border:2px solid #5d6369;font-size:13px}
+#steps li.done{color:#f3f1ec}#steps li.done b{background:#66d491;border-color:#66d491;color:#14301f}
+#steps li.cur{color:#fff}#steps li.cur b{border-color:var(--brass);color:var(--brass)}
+#steps li small{display:block;color:#d6d2c8;font-size:14px;margin-top:2px}
+.ctl{display:grid;gap:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row button{flex:1 1 auto}
+.tog{display:flex;gap:10px;align-items:center;font-size:15px;color:#d6d2c8;min-height:44px;cursor:pointer}
+.tog input{width:20px;height:20px;accent-color:var(--brass)}
+#log{margin:0;padding:0;list-style:none;display:grid;gap:8px;font-size:15px}
+#log li{padding-left:12px;border-left:3px solid #5d6369;color:#d6d2c8}
+#log li:first-child{color:#fff}
+#log li.warn{border-color:var(--red)}#log li.good{border-color:#66d491}
+.obs{padding:32px max(4vw,16px) 48px;background:var(--bg)}
+.obs h2{font-size:clamp(26px,3vw,34px);line-height:1.1;margin:0}
+.obs h3{font-size:19px;margin:26px 0 4px}
+.head{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:baseline;margin-bottom:14px}
+.formula{font:700 22px Kalam,cursive;color:var(--pen);margin:0}
+.cols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:32px;align-items:start}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+table{border-collapse:collapse;width:100%}
+th{font-size:14px;font-weight:600;color:var(--mut);text-align:left;padding:6px 6px;border-bottom:2px solid var(--ink);vertical-align:bottom}
+td{border-bottom:1px solid var(--rule);padding:4px 6px;font:20px Kalam,cursive;color:var(--pen)}
+input.v{width:100%;max-width:96px;font:20px Kalam,cursive;color:var(--pen);background:transparent;border:0;border-bottom:2px dashed var(--rule);padding:4px 2px;min-height:40px}
+input.v.ok{border-bottom:2px solid var(--ok)}input.v.bad{border-bottom:2px solid var(--bad)}
+td.st{font:700 20px Inter,sans-serif;width:30px}
+.st.ok{color:var(--ok)}.st.bad{color:var(--bad)}
+#notes{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+#notes li{padding-left:12px;border-left:3px solid var(--bad)}
+#notes li.ok{border-color:var(--ok)}
+.res{font:22px Kalam,cursive;color:var(--pen);display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:6px}
+.res input.v{width:110px;font-size:22px}
+.res .st{font:700 20px Inter,sans-serif}
+#verdict{margin-top:16px}
+.big{font:800 clamp(30px,4.5vw,48px)/1.1 Inter,sans-serif;color:var(--red);margin:6px 0}
+.side2 h3{font-size:18px;margin:22px 0 6px}
+.side2 ul{margin:0;padding-left:20px}
+.side2 p,.side2 li{color:var(--mut)}
+.mut{color:var(--mut);font-size:14px}
+@media(max-width:700px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:9em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8.5em;margin-inline-start:-9em;white-space:normal;font:14px Inter,sans-serif;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<style id="lab-theme">
+:root{--bg:light-dark(#F3F5F7,#121A21);--ink:light-dark(#14202B,#E8EDF1);--mut:light-dark(#44525F,#A9B6C1);--rule:light-dark(#D6DDE3,#2A3742);--red:#C2410C;--bench:#14202B;--pan:#1F2E3A;--brass:#5EEAD4}
+body{font-family:Inter,system-ui,sans-serif}
+h1,h2,h3,.big,.top h1{font-family:'Space Grotesk',Inter,sans-serif;letter-spacing:-.01em}
+h1{font-weight:700}
+.tag{text-transform:uppercase;letter-spacing:.08em;font-size:13px;font-weight:600}
+button{border-radius:10px;background:#FFFFFF;color:#14202B;border:1px solid #C3CDD5}
+button:hover{background:#E9EEF2}
+button.pri{background:#5EEAD4;color:#0B2A27;border-color:#5EEAD4}
+button.pri:hover{background:#8DF0E0}
+.pan{border-radius:14px}
+#bench{border-radius:14px}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div>
+    <p class="tag">Experiment 3 · Section A</p>
+    <h1>Galvanometer: half deflection</h1>
+    <p class="aim">Find the resistance G of a galvanometer by the half-deflection method, and its figure of merit k. Set a high resistance R, note the deflection θ, then shunt the galvanometer with S until the deflection drops to θ/2.</p>
+  </div>
+  <div class="acts"><button id="newx">New galvanometer</button><button id="reset">Reset bench</button></div>
+</div></header>
+
+<main><div class="in lab">
+<svg id="bench" viewBox="0 0 1000 640" role="img" aria-label="Lab bench with battery, high resistance box R, shunt box S, keys K1 and K2, and a large galvanometer">
+  <defs>
+    <radialGradient id="gTop" cx=".45" cy=".4" r=".8"><stop offset="0" stop-color="#d4d4d2"/><stop offset="1" stop-color="#a9a9a6"/></radialGradient>
+    <linearGradient id="gBrass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6dc86"/><stop offset=".5" stop-color="#d4a73c"/><stop offset="1" stop-color="#8f6a1e"/></linearGradient>
+    <radialGradient id="gPost" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fffbc2"/><stop offset=".45" stop-color="#f0d21c"/><stop offset="1" stop-color="#9a7f05"/></radialGradient>
+    <linearGradient id="gBatF" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f4f4f2"/><stop offset="1" stop-color="#cfcfcb"/></linearGradient>
+    <linearGradient id="gBox" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d89a5a"/><stop offset="1" stop-color="#a8682e"/></linearGradient>
+    <linearGradient id="gGal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3a3c"/><stop offset="1" stop-color="#17171a"/></linearGradient>
+    <linearGradient id="gPen" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#555"/><stop offset=".35" stop-color="#1a1a1a"/><stop offset="1" stop-color="#050505"/></linearGradient>
+    <radialGradient id="gFace" cx=".5" cy=".9" r=".9"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e6e3da"/></radialGradient>
+    <radialGradient id="gLens" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".4"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <filter id="sh" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="5" dy="7" stdDeviation="4" flood-color="#000" flood-opacity=".35"/></filter>
+  </defs>
+  <rect width="1000" height="640" fill="url(#gTop)"/>
+
+  <g filter="url(#sh)">
+    <path d="M800 70 L815 42 H965 L950 70 Z" fill="#e9e9e6"/>
+    <path d="M950 70 L965 42 V140 L950 170 Z" fill="#a9a9a5"/>
+    <rect x="800" y="70" width="150" height="100" fill="url(#gBatF)"/>
+    <rect x="812" y="84" width="126" height="44" rx="3" fill="#d9d9d5" stroke="#bdbdb8"/>
+    <g fill="#c4c4bf"><rect x="815" y="138" width="120" height="4"/><rect x="815" y="148" width="120" height="4"/><rect x="815" y="158" width="120" height="4"/></g>
+  </g>
+  <text x="875" y="104" font-size="15" font-weight="800" fill="#3a3a3a" text-anchor="middle">Battery</text>
+  <text x="875" y="121" font-size="13" fill="#5a5a5a" text-anchor="middle">E = 2 V</text>
+  <circle id="led" cx="932" cy="96" r="4.5" fill="#4cd964"/>
+  <text x="827" y="40" font-size="15" font-weight="800" fill="#b3261e" text-anchor="middle">+</text>
+  <text x="937" y="40" font-size="17" font-weight="800" fill="#222" text-anchor="middle">−</text>
+  <ellipse cx="845" cy="56" rx="13" ry="6" fill="#b3261e"/><ellipse cx="925" cy="56" rx="13" ry="6" fill="#1e1e1e"/>
+
+  <g id="boxes"></g>
+  <g id="keys"></g>
+
+  <g filter="url(#sh)">
+    <path d="M560 270 L586 236 H906 L880 270 Z" fill="#4a4a4d"/>
+    <path d="M880 270 L906 236 V466 L880 500 Z" fill="#0d0d0f"/>
+    <rect x="560" y="270" width="320" height="230" rx="4" fill="url(#gGal)"/>
+  </g>
+  <rect x="578" y="284" width="284" height="186" rx="6" fill="url(#gFace)" stroke="#888"/>
+  <g id="gscale"></g>
+  <text x="720" y="420" font-size="26" font-weight="800" fill="#2a2a2a" text-anchor="middle">G</text>
+  <text x="720" y="440" font-size="12" fill="#555" text-anchor="middle">divisions</text>
+  <line id="needle" x1="720" y1="455" x2="720" y2="303" stroke="#e0362c" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="720" cy="455" r="8" fill="#2a2a2a"/>
+  <rect x="578" y="284" width="284" height="186" rx="6" fill="url(#gLens)" pointer-events="none"/>
+  <text x="720" y="525" font-size="14" font-weight="700" fill="#333" text-anchor="middle">Galvanometer</text>
+  <text id="lread" x="720" y="552" fill="#1a1a1a" font-size="18" font-weight="700" text-anchor="middle"></text>
+
+  <g font-size="14" fill="#2e2e2e">
+    <text x="36" y="256" font-weight="700" font-size="15">On the bench</text>
+    <text x="36" y="278">Click a terminal, then another, to wire.</text>
+    <text x="36" y="298">Click a wire to remove it.</text>
+    <text x="36" y="318">Click plugs to pull them out or push them in.</text>
+    <text x="36" y="338">Click a key’s gap to insert or remove its plug.</text>
+  </g>
+
+  <g id="wires"></g>
+  <path id="rubber" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-dasharray="7 6" pointer-events="none"/>
+  <g id="terms"></g>
+</svg>
+
+<aside class="side">
+  <div class="pan"><div id="status"></div></div>
+  <div class="pan"><h2>Procedure</h2><ol id="steps"></ol></div>
+  <div class="pan ctl">
+    <div class="row"><button id="chk">Check my wiring</button><button id="undo">Undo</button></div>
+    <label class="tog"><input type="checkbox" id="assist"> Show θ as a number (easy mode)</label>
+  </div>
+  <div class="pan"><h2>Lab assistant</h2><ul id="log"></ul></div>
+</aside>
+</div></main>
+
+<section class="obs"><div class="in">
+  <div class="head"><h2>Observations</h2><p class="formula">G = RS / (R − S) &nbsp;·&nbsp; k = E / ((R + G) θ)</p></div>
+  <div class="cols">
+    <div>
+      <div class="scroll"><table class="stack"><thead><tr><th>No.</th><th>R (Ω)</th><th>θ (div)</th><th>S (Ω)</th><th>θ/2 (div)</th><th>G (Ω)</th><th>k (×10⁻⁵ A/div)</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
+      <p class="mut">E = 2 V. Write k as the number in front of 10⁻⁵, for example 2.7 for 2.7 × 10⁻⁵ A/div.</p>
+      <div class="row"><button id="checkt" class="pri">Check my table</button></div>
+      <ul id="notes"></ul>
+      <h3>Result</h3>
+      <div class="res">Mean G = <input class="v" id="mG" inputmode="decimal" autocomplete="off" aria-label="Mean G in ohms"> Ω <span class="st" id="sG"></span></div>
+      <div class="res">Mean k = <input class="v" id="mK" inputmode="decimal" autocomplete="off" aria-label="Mean k"> × 10⁻⁵ A/div <span class="st" id="sK"></span></div>
+      <div class="row" style="margin-top:12px"><button id="final" class="pri">Check result</button></div>
+      <div id="verdict"></div>
+    </div>
+    <div class="side2">
+      <h3 style="margin-top:0">Theory</h3>
+      <p>With only K1 in, current E/(R + G) gives deflection θ. Inserting K2 puts the shunt S across the galvanometer. When S is set so the deflection halves, G = RS / (R − S).</p>
+      <p>The figure of merit is the current per division: k = E / ((R + G) θ), in A/div.</p>
+      <h3>Precautions</h3>
+      <ul><li>Connections neat, clean and tight; plugs of the resistance boxes tight.</li><li>Take out a high resistance from R before inserting K1, or the needle slams against the stop.</li><li>Choose R so θ is large and easy to halve, ideally an even number of divisions.</li></ul>
+      <h3>Sources of error</h3>
+      <ul><li>Loose instrument screws.</li><li>Plugs of resistance boxes that aren't clean.</li></ul>
+      <p class="mut">Each new galvanometer has a random resistance (80 to 130 Ω) and figure of merit, hidden until you finish.</p>
+    </div>
+  </div>
+</div></section>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const NS='http://www.w3.org/2000/svg';
+const svg=$('#bench');
+const E=2,RB=.01;
+const BOX={R:{v:[5000,2000,2000,1000,500,200,200,100],dx:0,dy:0,name:'Resistance box R (high)',t:['R1','R2']},
+           S:{v:[100,50,20,20,10,5,2,1],dx:-150,dy:300,name:'Shunt box S',t:['S1','S2']}};
+const KEY={K1:{dx:0,dy:0,t:['K1a','K1b']},K2:{dx:-120,dy:430,t:['K2a','K2b']}};
+const T={'B+':[845,54],'B-':[925,54],G1:[600,486],G2:[840,486]};
+for(const b in BOX){const o=BOX[b];T[o.t[0]]=[220+o.dx,124+o.dy];T[o.t[1]]=[452+o.dx,124+o.dy]}
+for(const k in KEY){const o=KEY[k];T[o.t[0]]=[546+o.dx,83+o.dy];T[o.t[1]]=[622+o.dx,83+o.dy]}
+const TN={'B+':'battery +','B-':'battery −',R1:'box R',R2:'box R',S1:'shunt box S',S2:'shunt box S',K1a:'key K1',K1b:'key K1',K2a:'key K2',K2b:'key K2',G1:'galvanometer',G2:'galvanometer'};
+const STEPS=[
+ ['wired','Connect the circuit','Main loop: battery + → box R → galvanometer → key K1 → battery −. Shunt: box S and key K2 in series, joined across the two galvanometer terminals.'],
+ ['rout','Take out a high resistance from R','Pull plugs from box R to get a few thousand ohms (say 3000 Ω) before inserting K1.'],
+ ['k1','Insert K1 and note the deflection θ','Read θ on the galvanometer. Keep it on the scale, below 30 div.'],
+ ['half','Insert K2 and adjust S to halve the deflection','Pull plugs from the shunt box until the needle reads θ/2.'],
+ ['rows','Record 4 readings with increasing R','For each: take K2 out, raise R, note θ, put K2 back and adjust S. Then press “Check my table”.'],
+ ['mean','Work out mean G and mean k','Average the G and k columns of your correct rows.']];
+
+const blank=()=>[0,1,2,3,4].map(()=>({R:'',th:'',S:'',G:'',K:''}));
+const newG=()=>({Gt:+(80+Math.random()*50).toFixed(1),kt:+((2.2+Math.random()*.8)*1e-5).toPrecision(3)});
+const fresh=()=>Object.assign({wires:[],pR:[1,1,1,1,1,1,1,1],pS:[1,1,1,1,1,1,1,1],K1:false,K2:false,
+ rows:blank(),mean:{G:'',K:''},assist:false,done:{},seenR:[],seenRS:[],log:[],hist:[]},newG());
+let S, pending=null, div=0, ang=0, vel=0, said={};
+
+const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+const bv=b=>BOX[b].v.reduce((s,v,i)=>s+(S['p'+b][i]?0:v),0);
+const fmt=(n,d=2)=>(+n).toFixed(d);
+const thT=R=>E/(RB+R+S.Gt)/S.kt;
+const thHalf=(R,Sv)=>{const I=E/(RB+R+S.Gt*Sv/(S.Gt+Sv));return I*Sv/(S.Gt+Sv)/S.kt};
+
+function say(t,k='',once){if(once){if(said[once])return;said[once]=1}
+ if(S.log[0]&&S.log[0].t===t)return;S.log.unshift({t,k});S.log=S.log.slice(0,6);renderLog()}
+function renderLog(){const ul=$('#log');ul.replaceChildren(...S.log.map(m=>{const li=document.createElement('li');li.textContent=m.t;if(m.k)li.className=m.k;return li}))}
+
+{const g=$('#boxes');for(const b in BOX){const {dx,dy,name}=BOX[b];const s=el('g',{filter:'url(#sh)',transform:`translate(${dx} ${dy})`},g);
+ el('path',{d:'M200 140 L222 104 H482 L460 140 Z',fill:'#1c1c1e'},s);
+ el('path',{d:'M460 140 L482 104 V160 L460 200 Z',fill:'#7d4c20'},s);
+ el('rect',{x:200,y:140,width:260,height:60,fill:'url(#gBox)'},s);
+ el('path',{d:'M200 152 H460 M200 176 H460 M200 192 H460',stroke:'#b97a3e','stroke-width':1,opacity:.6},s);
+ el('path',{d:'M236 128 L246 112 H438 L428 128 Z',fill:'url(#gBrass)'},s);
+ el('text',{x:330+dx,y:96+dy,'font-size':13,fill:'#333','text-anchor':'middle','font-weight':600},g).textContent=name+' · click a plug to pull it out';
+ el('g',{id:'plugs'+b},g);
+ el('text',{id:'read'+b,x:330+dx,y:194+dy,fill:'#fff8e6','font-size':14,'font-weight':700,'text-anchor':'middle'},g)}}
+{const g=$('#keys');for(const k in KEY){const {dx,dy}=KEY[k];const s=el('g',{filter:'url(#sh)',transform:`translate(${dx} ${dy})`},g);
+ el('path',{d:'M520 92 L532 72 H652 L640 92 Z',fill:'#2a2a2c'},s);
+ el('rect',{x:520,y:92,width:120,height:16,fill:'#121214'},s);
+ el('path',{d:'M640 92 L652 72 V88 L640 108 Z',fill:'#000'},s);
+ el('path',{d:'M534 90 L542 76 H576 L568 90 Z',fill:'url(#gBrass)'},s);
+ el('path',{d:'M592 90 L600 76 H634 L626 90 Z',fill:'url(#gBrass)'},s);
+ el('text',{x:586+dx,y:62+dy,'font-size':14,'font-weight':600,fill:'#333','text-anchor':'middle'},g).textContent='Key '+k;
+ el('g',{id:'plug'+k,'data-key':k,style:'cursor:pointer'},g)}}
+{const g=$('#gscale'),O=[720,455];for(let d=-30;d<=30;d++){const a=d*2*Math.PI/180,m=d%5===0,r1=m?(d%10===0?122:126):132,s=Math.sin(a),c=Math.cos(a);
+ el('line',{x1:O[0]+s*r1,y1:O[1]-c*r1,x2:O[0]+s*142,y2:O[1]-c*142,stroke:'#2a2a2a','stroke-width':m?1.6:.8},g);
+ if(d%10===0)el('text',{x:O[0]+s*108,y:O[1]-c*108+5,'font-size':15,'font-weight':600,'text-anchor':'middle',fill:'#2a2a2a'},g).textContent=Math.abs(d)}
+ el('path',{d:`M${720-142*Math.sin(Math.PI/3)} ${455-142*.5} A142 142 0 0 1 ${720+142*Math.sin(Math.PI/3)} ${455-142*.5}`,fill:'none',stroke:'#2a2a2a','stroke-width':1.2},g)}
+
+function post(g,x,y,on){
+ el('ellipse',{cx:x+2,cy:y+6,rx:10,ry:5,fill:'#000',opacity:.3},g);
+ el('rect',{x:x-6,y:y-2,width:12,height:7,fill:'#9a7f05'},g);
+ el('ellipse',{cx:x,cy:y+5,rx:6,ry:3,fill:'#7a6404'},g);
+ el('ellipse',{cx:x,cy:y-2,rx:on?11:8.5,ry:on?7:5.5,fill:on?'#fff7b0':'url(#gPost)',stroke:on?'#fff':'#806800','stroke-width':on?2.5:1},g);
+ el('ellipse',{cx:x,cy:y-2,rx:2.5,ry:1.6,fill:'#6b5600'},g)}
+function drawTerms(){const g=$('#terms');g.replaceChildren();
+ for(const k in T){const [x,y]=T[k];post(g,x,y,pending===k);
+  const h=el('circle',{cx:x,cy:y,r:17,fill:'transparent','data-t':k,style:'cursor:crosshair'},g);
+  el('title',{},h).textContent='Terminal: '+TN[k]}}
+function wpath(p,q){const dx=q[0]-p[0],dy=q[1]-p[1],s=40+Math.hypot(dx,dy)*.18;const y1=Math.min(p[1]+s,632),y2=Math.min(q[1]+s,632);return `M${p[0]} ${p[1]-2} C${p[0]} ${y1} ${q[0]} ${y2} ${q[0]} ${q[1]-2}`}
+function drawWires(){const g=$('#wires');g.replaceChildren();
+ S.wires.forEach((w,i)=>{const d=wpath(T[w[0]],T[w[1]]);
+  el('path',{d,fill:'none',stroke:'#000','stroke-width':5,opacity:.22,transform:'translate(4 6)'},g);
+  el('path',{d,fill:'none',stroke:'#8d8d8a','stroke-width':5.2,'stroke-linecap':'round'},g);
+  el('path',{d,fill:'none',stroke:'#fbfbf9','stroke-width':3.4,'stroke-linecap':'round'},g);
+  const h=el('path',{d,fill:'none',stroke:'transparent','stroke-width':16,'data-w':i,style:'cursor:pointer'},g);
+  el('title',{},h).textContent='Click to remove this wire'})}
+function drawPlugs(){for(const b in BOX){const {v,dx,dy}=BOX[b],ps=S['p'+b],g=$('#plugs'+b);g.replaceChildren();
+ v.forEach((val,i)=>{const x=252+i*24.4+dx,y=121+dy;
+  el('text',{x:x-10,y:166+dy,'font-size':val>=1000?10:12,'text-anchor':'middle',fill:ps[i]?'#f7e3c6':'#fff','font-weight':ps[i]?400:800},g).textContent=val;
+  const k=el('g',{'data-b':b,'data-i':i,style:'cursor:pointer'},g);
+  el('rect',{x:x-12,y:y-34,width:24,height:44,fill:'transparent'},k);
+  if(ps[i]){el('ellipse',{cx:x+2,cy:y+3,rx:9,ry:4,fill:'#000',opacity:.35},k);el('ellipse',{cx:x,cy:y,rx:7,ry:3.5,fill:'url(#gBrass)'},k);
+   el('rect',{x:x-6,y:y-20,width:12,height:20,fill:'url(#gPen)'},k);el('ellipse',{cx:x,cy:y-20,rx:6,ry:3,fill:'#3a3a3a'},k)}
+  else{el('ellipse',{cx:x,cy:y,rx:5,ry:2.6,fill:'#1b1004'},k);el('ellipse',{cx:x,cy:y,rx:7.5,ry:3.6,fill:'none',stroke:'#fff3a0','stroke-width':1.2,opacity:.8},k)}
+  el('title',{},k).textContent=(ps[i]?'Take out the ':'Put back the ')+val+' Ω plug'});
+ $('#read'+b).textContent=`${b} = ${bv(b)} Ω`}}
+function drawKeys(){for(const k in KEY){const g=$('#plug'+k),{dx,dy}=KEY[k],x=584+dx,y=84+dy;g.replaceChildren();
+ el('rect',{x:x-14,y:y-36,width:28,height:46,fill:'transparent'},g);
+ if(S[k]){el('ellipse',{cx:x+3,cy:y+3,rx:9,ry:4,fill:'#000',opacity:.35},g);el('ellipse',{cx:x,cy:y,rx:7,ry:3.5,fill:'url(#gBrass)'},g);
+  el('rect',{x:x-7,y:y-24,width:14,height:24,fill:'url(#gPen)'},g);el('ellipse',{cx:x,cy:y-24,rx:7,ry:3.5,fill:'#3a3a3a'},g)}
+ else{el('path',{d:`M${x-5} ${y+4} L${x-1} ${y-8} H${x+5} L${x+1} ${y+4} Z`,fill:'#0a0a0a'},g);
+  el('ellipse',{cx:672+dx,cy:112+dy,rx:7,ry:3.5,fill:'url(#gBrass)'},g);el('rect',{x:656+dx,y:100+dy,width:24,height:13,rx:3,fill:'url(#gPen)'},g)}
+ el('title',{},g).textContent=S[k]?'Take key '+k+' out':'Insert key '+k}}
+
+function nets(keys){const p={};const f=x=>{while(p[x]!==x)x=p[x];return x};const u=(a,b)=>{a=f(a);b=f(b);if(a!==b)p[a]=b};
+ for(const k of Object.keys(T))p[k]=k;S.wires.forEach(w=>u(w[0],w[1]));
+ if(keys){if(S.K1)u('K1a','K1b');if(S.K2)u('K2a','K2b')}return f}
+function perms(a){return a.length<2?[a]:a.flatMap((x,i)=>perms([...a.slice(0,i),...a.slice(i+1)]).map(r=>[x,...r]))}
+function chain(n,from,to,els){const bad=new Set([n('G1'),n('G2')]);
+ for(const order of perms(els))for(let m=0;m<1<<order.length;m++){let cur=from,ok=true;const seen=new Set();
+  order.forEach((e,i)=>{if(!ok)return;const [a,b]=(m>>i)&1?[e[1],e[0]]:e;if(n(a)!==cur){ok=false;return}
+   const nx=n(b);if(i<order.length-1){if(bad.has(nx)||seen.has(nx)||nx===from){ok=false;return}seen.add(nx)}cur=nx});
+  if(ok&&cur===to)return true}
+ return false}
+function topo(){const n=nets(false),g1=n('G1'),g2=n('G2'),is=[];
+ if(g1===g2)is.push('The two galvanometer terminals are joined directly, so no current can pass through it. Remove that wire.');
+ const main=[['B+','B-'],['R1','R2'],['K1a','K1b']],sh=[['S1','S2'],['K2a','K2b']];
+ if(!(chain(n,g1,g2,main)))is.push('Main loop: battery + → box R → one galvanometer terminal; other galvanometer terminal → key K1 → battery −. All in series.');
+ if(!(chain(n,g1,g2,sh)))is.push('Shunt: one galvanometer terminal → box S → key K2 → the other galvanometer terminal.');
+ return is}
+function solve(){const f=nets(true),id={};let n=0;const nd=k=>{const r=f(k);if(!(r in id))id[r]=n++;return id[r]};
+ const els=[];const res=(a,b,r)=>els.push([nd(a),nd(b),1/Math.max(r,1e-4)]);
+ const bp=nd('B+'),bm=nd('B-');res('B+','B-',RB);res('R1','R2',bv('R'));res('S1','S2',bv('S'));res('G1','G2',S.Gt);
+ const A=Array.from({length:n},()=>new Float64Array(n+1));for(let i=0;i<n;i++)A[i][i]=1e-9;
+ for(const [a,b,g] of els){if(a===b)continue;A[a][a]+=g;A[b][b]+=g;A[a][b]-=g;A[b][a]-=g}
+ if(bp!==bm){A[bp][n]+=E/RB;A[bm][n]-=E/RB}
+ for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(A[r][c])>Math.abs(A[p][c]))p=r;[A[c],A[p]]=[A[p],A[c]];const d=A[c][c];
+  for(let r=0;r<n;r++){if(r===c)continue;const m=A[r][c]/d;if(m)for(let k=c;k<=n;k++)A[r][k]-=m*A[c][k]}}
+ const V=k=>A[nd(k)][n]/A[nd(k)][nd(k)];
+ return {ig:(V('G1')-V('G2'))/S.Gt,ib:bp===bm?E/RB:(E-(V('B+')-V('B-')))/RB}}
+
+function update(){
+ const r=solve(),trip=r.ib>5;div=trip?0:r.ig/S.kt;
+ const ok=topo().length===0,a=Math.abs(div),R=bv('R'),Sv=bv('S');
+ $('#led').setAttribute('fill',trip?'#ff3b30':'#4cd964');
+ if(trip)say('Short circuit! The battery terminals are joined through almost no resistance. Find that wire and remove it.','warn','trip'+S.wires.length);
+ if(a>31)say(`The needle slammed against the stop: far too much current through the galvanometer. ${R<1500?'Take out a high resistance from box R before inserting K1.':'Increase R.'}`,'warn','slam'+R+'|'+Sv+'|'+S.K2);
+ if(ok&&S.K1&&!trip){
+  if(!S.K2&&a>.5&&a<=30){if(!S.seenR.includes(R)){S.seenR.push(R);say(`Deflection with R = ${R} Ω. Read θ on the galvanometer, then insert K2.`,'good')}}
+  if(S.K2){if(Sv===0)say('With S = 0 the shunt shorts the galvanometer, so the needle stays at zero. Take out some resistance from the shunt box.','','s0'+R);
+   else if(S.seenR.includes(R)){const kk=R+'|'+Sv;if(!S.seenRS.includes(kk))S.seenRS.push(kk)}
+   else say('Note θ with K2 out first, for this value of R.','','k2first'+R)}}
+ $('#status').innerHTML=`<span>R = <b>${R} Ω</b> · S = <b>${Sv} Ω</b></span><span>K1 ${S.K1?'<b>in</b>':'out'} · K2 ${S.K2?'<b>in</b>':'out'}</span>`;
+ $('#lread').textContent=S.assist?`θ = ${fmt(Math.min(30,a),1)} div`:'';
+ drawWires();drawTerms();steps();save()}
+function steps(){const ok=topo().length===0,d=S.done;
+ const live={wired:ok||!!d.rows,rout:bv('R')>=1000||!!d.rows,k1:S.seenR.length>0,half:S.seenRS.length>0};let cur=false;
+ $('#steps').innerHTML=STEPS.map(([k,t,h],i)=>{const dn=live[k]??!!d[k];let c=dn?'done':'';
+  if(!dn&&!cur){cur=true;c='cur'}return `<li class="${c}"><b>${dn?'✓':i+1}</b><span>${t}${c==='cur'?`<small>${h}</small>`:''}</span></li>`}).join('')}
+function save(){try{localStorage.setItem('mb3',JSON.stringify(S))}catch(e){}}
+
+const still=matchMedia('(prefers-reduced-motion: reduce)');
+function tick(){const t=Math.max(-33,Math.min(33,div))*2;
+ if(still.matches){ang=t}else{vel+=(t-ang)*.06;vel*=.82;ang+=vel;if(Math.abs(ang)>66){ang=Math.sign(ang)*66;vel*=-.3}}
+ $('#needle').setAttribute('transform',`rotate(${ang.toFixed(2)} 720 455)`);requestAnimationFrame(tick)}
+
+const pt=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())};
+function push(){S.hist.push(JSON.stringify(S.wires));S.hist=S.hist.slice(-40)}
+const clearPend=()=>{pending=null;$('#rubber').setAttribute('d','');drawTerms()};
+svg.addEventListener('pointerdown',e=>{const t=e.target,ds=t.dataset;const g=t.closest('[data-b],[data-key]');
+ if(ds.t){e.preventDefault();
+  if(!pending){pending=ds.t;drawTerms();return}
+  if(pending===ds.t){clearPend();return}
+  const a=pending,b=ds.t;pending=null;$('#rubber').setAttribute('d','');
+  if(S.wires.some(w=>(w[0]===a&&w[1]===b)||(w[0]===b&&w[1]===a))){say('Those two terminals are already joined.');drawTerms();return}
+  push();S.wires.push([a,b]);say(`Wire: ${TN[a]} → ${TN[b]}.`);update();return}
+ if(ds.w!==undefined){push();S.wires.splice(+ds.w,1);say('Wire removed.');update();return}
+ if(g&&g.dataset.b){const b=g.dataset.b,i=+g.dataset.i;S['p'+b][i]=S['p'+b][i]?0:1;drawPlugs();update();return}
+ if(g&&g.dataset.key){const k=g.dataset.key;S[k]=!S[k];drawKeys();say(`Key ${k} ${S[k]?'inserted':'taken out'}.`);update();return}
+ if(pending)clearPend()});
+svg.addEventListener('pointermove',e=>{if(pending){const p=pt(e);$('#rubber').setAttribute('d',wpath(T[pending],[p.x,p.y]))}});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&pending)clearPend()});
+$('#chk').onclick=()=>{const is=topo();if(!is.length)say('Wiring looks right: battery, R, galvanometer and K1 in series, with S and K2 across the galvanometer.','good');else say(is[0]+(is.length>1?` (${is.length-1} more thing${is.length>2?'s':''} to fix after this.)`:''),'warn')};
+$('#undo').onclick=()=>{if(!S.hist.length){say('Nothing to undo.');return}S.wires=JSON.parse(S.hist.pop());say('Undone.');update()};
+$('#assist').onchange=e=>{S.assist=e.target.checked;update()};
+
+const F=['R','th','S','G','K'];
+const inp=(id,lab,cls)=>`<input class="v ${cls||''}" id="${id}" inputmode="decimal" autocomplete="off" aria-label="${lab}">`;
+const half=v=>{const t=parseFloat(v);return t>0?String(+(t/2).toFixed(2)):''};
+function renderTable(){$('#tb').innerHTML=S.rows.map((r,i)=>{const c=r.c||{};
+ const cell=f=>`<td>${inp(`c${i}${f}`,`Row ${i+1} ${f}`,c[f])}</td>`;
+ return `<tr><td>${i+1}</td>${cell('R')}${cell('th')}${cell('S')}<td id="h${i}">${half(r.th)}</td>${cell('G')}${cell('K')}<td class="st ${r.st||''}">${r.st==='ok'?'✓':r.st==='bad'?'✗':''}</td></tr>`}).join('');
+ S.rows.forEach((r,i)=>F.forEach(f=>{$(`#c${i}${f}`).value=r[f]}))}
+$('#tb').addEventListener('input',e=>{const n=e.target,i=+n.id[1],f=n.id.slice(2);S.rows[i][f]=n.value;n.classList.remove('ok','bad');
+ if(f==='th')$('#h'+i).textContent=half(n.value);save()});
+let good=[];
+function checkTable(){const notes=[];good=[];
+ S.rows.forEach((r,i)=>{r.st='';r.c={};if(F.every(f=>r[f]===''))return;const n=`Row ${i+1}`,[R,th,Sv,G,K]=F.map(f=>parseFloat(r[f]));r.st='bad';
+  if(!(R>0)){notes.push(`${n}: write the R you took out of box R.`);r.c.R='bad';return}
+  if(!S.seenR.includes(R)){notes.push(`${n}: you haven’t taken a deflection with R = ${R} Ω (K1 in, K2 out) on the bench yet.`);r.c.R='bad';return}
+  r.c.R='ok';const tt=thT(R);
+  if(tt>30){notes.push(`${n}: with R = ${R} Ω the needle goes off the scale. Use a bigger R.`);r.c.th='bad';return}
+  if(!(Math.abs(th-tt)<=.6)){notes.push(`${n}: θ doesn’t match what the galvanometer shows for R = ${R} Ω. Read it again, to the nearest half division.`);r.c.th='bad';return}
+  r.c.th='ok';
+  if(!(Sv>0)){notes.push(`${n}: write the shunt S you used.`);r.c.S='bad';return}
+  if(!S.seenRS.includes(R+'|'+Sv)){notes.push(`${n}: you haven’t tried S = ${Sv} Ω with R = ${R} Ω and K2 in yet.`);r.c.S='bad';return}
+  const th2=thHalf(R,Sv);
+  if(!(Math.abs(th2-tt/2)<=.5)){notes.push(`${n}: with S = ${Sv} Ω the deflection isn’t half of θ yet. Adjust S until the needle reads θ/2.`);r.c.S='bad';return}
+  r.c.S='ok';const Ge=R*Sv/(R-Sv);
+  if(!(Math.abs(G-Ge)<=Math.max(.15,Ge*.005))){notes.push(`${n}: recheck G = R × S / (R − S).`);r.c.G='bad';return}
+  r.c.G='ok';const Ke=E/((R+G)*th)/1e-5;
+  if(!(Math.abs(K-Ke)<=Math.max(.06,Ke*.025))){notes.push(`${n}: recheck k = E / ((R + G) θ) = 2 / ((R + G) × θ), written in units of 10⁻⁵ A/div.`);r.c.K='bad';return}
+  r.c.K='ok';r.st='ok';good.push({R,G,K})});
+ const dR=new Set(good.map(g=>g.R)).size;
+ if(dR>=4){S.done.rows=1;notes.push('ok|Four good readings with different R. Now work out the means.')}
+ else notes.push(`ok|${good.length} correct reading${good.length===1?'':'s'} so far, ${dR} different R value${dR===1?'':'s'}. You need 4 with different R.`);
+ renderTable();
+ $('#notes').innerHTML='';notes.forEach(t=>{const li=document.createElement('li');if(t.startsWith('ok|')){li.className='ok';t=t.slice(3)}li.textContent=t;$('#notes').appendChild(li)});
+ steps();save()}
+$('#checkt').onclick=checkTable;
+for(const k of ['G','K'])$('#m'+k).oninput=e=>{S.mean[k]=e.target.value;e.target.classList.remove('ok','bad');$('#s'+k).textContent='';save()};
+$('#final').onclick=()=>{checkTable();const v=$('#verdict');v.replaceChildren();const p=t=>{const e=document.createElement('p');e.textContent=t;v.appendChild(e);return e};
+ if(!S.done.rows){p('First get four correct readings in the table.').style.color='var(--bad)';return}
+ const avg=f=>good.reduce((s,g)=>s+g[f],0)/good.length,mG=parseFloat(S.mean.G),mK=parseFloat(S.mean.K);
+ const chk=[['G',Math.abs(mG-avg('G'))<=.06,`Mean G: add the G column of your ${good.length} correct rows and divide by ${good.length}.`],['K',Math.abs(mK-avg('K'))<=.02,`Mean k: add the k column of your ${good.length} correct rows and divide by ${good.length}.`]];
+ let all=true;for(const [k,ok,msg] of chk){$('#m'+k).classList.toggle('ok',ok);$('#m'+k).classList.toggle('bad',!ok);$('#s'+k).className='st '+(ok?'ok':'bad');$('#s'+k).textContent=ok?'✓':'✗';if(!ok){all=false;p(msg).style.color='var(--bad)'}}
+ if(!all)return;
+ S.done.mean=1;steps();save();
+ const eG=Math.abs(mG-S.Gt)/S.Gt*100,eK=Math.abs(mK-S.kt/1e-5)/(S.kt/1e-5)*100;
+ p('Result');const b=p(`G = ${fmt(mG)} Ω · k = ${fmt(mK)} × 10⁻⁵ A/div`);b.className='big';
+ p(`This galvanometer’s true values were G = ${fmt(S.Gt,1)} Ω and k = ${fmt(S.kt/1e-5)} × 10⁻⁵ A/div, so your errors are ${eG.toFixed(1)} % and ${eK.toFixed(1)} %. ${eG<5?'Good work.':'Try halving the deflection more exactly: small changes in S matter.'}`);
+ const btn=document.createElement('button');btn.className='pri';btn.textContent='Practise again with a new galvanometer';btn.onclick=newGalv;v.appendChild(btn)};
+
+function fillMeans(){for(const k of ['G','K']){$('#m'+k).value=S.mean[k]||'';$('#m'+k).classList.remove('ok','bad');$('#s'+k).textContent=''}}
+function newGalv(){Object.assign(S,newG());S.rows=blank();S.mean={G:'',K:''};S.seenR=[];S.seenRS=[];S.done={};said={};
+ fillMeans();$('#verdict').replaceChildren();$('#notes').replaceChildren();renderTable();
+ say('A new galvanometer is on the bench. Find its G and k.','good');update();scrollTo({top:0,behavior:'smooth'})}
+$('#newx').onclick=newGalv;
+$('#reset').onclick=()=>{S=fresh();said={};pending=null;init();say('Bench cleared. Start by wiring the circuit: click a terminal, then another.')};
+
+function init(){$('#assist').checked=S.assist;fillMeans();drawPlugs();drawKeys();renderTable();renderLog();update()}
+function load(){try{const d=JSON.parse(localStorage.getItem('mb3'));if(d&&d.wires)return d}catch(e){}return null}
+const start=d=>{S=Object.assign(fresh(),d||{});init();
+ if(!d)say('Start by wiring the main loop: battery + → box R → galvanometer → key K1 → battery −. Click a terminal, then another.')};
+start(load());
+requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>

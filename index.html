@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Physics practical practice lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{font-family:Inter,system-ui,sans-serif;color:#14202B;background:#F3F5F7;line-height:1.5}
+a{color:#0F5F59}a:hover{color:#0A403C}
+a:focus-visible{outline:3px solid #0F766E;outline-offset:3px}
+.wrap{max-width:1200px;margin:0 auto;padding-inline:32px}
+@media(max-width:600px){.wrap{padding-inline:18px}}
+.gk{font-family:'Space Grotesk',Inter,sans-serif}
+header{background:#14202B;color:#F3F5F7}
+header .wrap{padding-block:20px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:12px;font-weight:600;font-size:20px}
+.sub{font-size:14px;color:#B8C4CF}
+.hero{padding-block:72px 40px;display:flex;flex-wrap:wrap;gap:48px;align-items:flex-end}
+.hero>div:first-child{flex:999 1 560px}
+.eyebrow{margin:0 0 12px;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#0F766E}
+h1{margin:0;font-size:clamp(40px,5.5vw,64px);line-height:1.02;font-weight:700;letter-spacing:-.02em}
+.lead{margin:20px 0 0;font-size:18px;line-height:1.55;color:#44525F;max-width:620px}
+.stats{flex:1 1 440px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.stat{background:#fff;border:1px solid #D6DDE3;border-radius:12px;padding:16px 14px}
+.stat b{display:block;font-size:36px;font-weight:700}
+.stat span{font-size:13px;line-height:1.35;color:#55636F}
+main{padding-bottom:72px;display:flex;flex-direction:column;gap:48px}
+.sh{display:flex;flex-wrap:wrap;align-items:baseline;gap:12px;margin-bottom:16px;border-bottom:1px solid #D6DDE3;padding-bottom:12px}
+.sh h2{margin:0;font-size:26px;font-weight:600}
+.sh span{font-size:14px;color:#55636F}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.card{text-decoration:none;color:#14202B;background:#fff;border:1px solid #D6DDE3;border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:14px;min-height:172px}
+.card:hover{color:#14202B;border-color:#0F766E}
+.card .t{display:flex;justify-content:space-between;align-items:center}
+.pill{font-size:12px;font-weight:600;color:#0F5F59;background:#DDF3EF;border-radius:999px;padding:4px 10px}
+.card h3{margin:0;font-size:20px;font-weight:600;line-height:1.2}
+.card p{margin:0;font-size:14px;color:#44525F}
+.go{margin-top:auto;font-size:14px;font-weight:600;color:#0F5F59}
+.band{background:#14202B;color:#F3F5F7;border-radius:20px;padding:40px;display:flex;flex-wrap:wrap;gap:40px;align-items:center}
+@media(max-width:600px){.band{padding:24px}}
+.band>div:first-child{flex:999 1 420px}
+.band .eyebrow{color:#5EEAD4}
+.band h2{margin:0;font-size:clamp(28px,3.4vw,38px);line-height:1.1;font-weight:600}
+.band p{margin:16px 0 24px;font-size:16px;line-height:1.6;color:#C5D0DA}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.btn{text-decoration:none;font-weight:600;border-radius:10px;padding:13px 20px;min-height:44px}
+.btn.pri{background:#5EEAD4;color:#0B2A27}.btn.pri:hover{background:#8DF0E0;color:#0B2A27}
+.btn.sec{border:1px solid #5B6B78;color:#F3F5F7;padding:12px 20px}.btn.sec:hover{color:#fff;border-color:#B8C4CF}
+.demo{flex:1 1 340px;display:flex;flex-wrap:wrap;gap:24px;align-items:flex-end}
+.tbl{flex:1 1 240px;background:#1F2E3A;border-radius:12px;padding:16px;font-size:13px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}
+.tbl .h{color:#8FA1B0;font-weight:600}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="brand gk"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#5EEAD4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6L4.5 18.5A1.6 1.6 0 0 0 5.9 21h12.2a1.6 1.6 0 0 0 1.4-2.5L14 9V3"/><path d="M7.5 15h9"/></svg>Practice lab</div>
+<span class="sub">Grade 12 Physics and Chemistry · Practical records</span>
+</div></header>
+<section class="wrap hero">
+<div>
+<p class="eyebrow">Try it until you get it right</p>
+<h1 class="gk">Every practical in your record, on one bench.</h1>
+<p class="lead">Take readings, make mistakes and repeat them for free. Eight physics experiments and the chemistry salt analysis, each checked against your practical manual.</p>
+</div>
+<div class="stats">
+<div class="stat"><b class="gk">8</b><span>Physics experiments</span></div>
+<div class="stat"><b class="gk">10</b><span>Unknown salts</span></div>
+<div class="stat"><b class="gk">25</b><span>Minute exam mode</span></div>
+</div>
+</section>
+<main class="wrap" id="m"></main>
+<script>
+const I={bridge:'M3 16h18M6 16V9h12v7M12 9V5M9 5h6',resist:'M2 12h4l2-4 3 8 3-8 3 8 2-4h3',meter:'M4 18a8 8 0 1 1 16 0M12 18l4-6M4 18h16',wave:'M2 12c2.5-6 5-6 7.5 0s5 6 7.5 0 3-3 5-2',lens:'M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18M2 12h20',prism:'M12 3L3 20h18L12 3M2 10l7 3M15 13l7-3',drop:'M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11',diode:'M2 12h6M16 12h6M8 6v12l8-6-8-6M16 6v12',tube:'M9 3h6M10 3v14a2 2 0 0 0 4 0V3M10 11h4'};
+const A='./';
+const G=[
+['Physics · Section A','Electricity and sound',[
+['Exp 1','Metre bridge','Find the resistance of an unknown wire.','bridge','metre-bridge/index.html'],
+['Exp 2','Law of combination','Verify the series law of resistances with a metre bridge.','resist','series-law/index.html'],
+['Exp 3','Half deflection','Find the resistance and figure of merit of a galvanometer.','meter','half-deflection/index.html'],
+['Exp 4','Sonometer','Find the frequency of the AC mains with a vibrating wire.','wave','sonometer/index.html']]],
+['Physics · Section B','Optics and semiconductors',[
+['Exp 5','Convex lens','Find the focal length from u–v readings and a graph.','lens','convex-lens/index.html'],
+['Exp 6','Prism','Plot i–d and find the angle of minimum deviation.','prism','prism/index.html'],
+['Exp 7','Liquid lens','Find the refractive index of a liquid with a convex lens.','drop','liquid-lens/index.html'],
+['Exp 8','p–n junction diode','Draw the forward and reverse bias characteristics.','diode','diode/index.html']]],
+['Chemistry','Qualitative analysis',[
+['Practical','Salt analysis','Find the anion and cation in one of ten unknown salts.','tube','salt-analysis/index.html']]]];
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+document.getElementById('m').innerHTML=G.map(([n,s,xs])=>`<section><div class="sh"><h2 class="gk">${n}</h2><span>${s}</span></div><div class="grid">${xs.map(([t,h,p,i,u])=>`<a class="card" href="${A+u}"><div class="t"><span class="pill">${t}</span><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#C2410C" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${I[i]}"/></svg></div><h3 class="gk">${esc(h)}</h3><p>${esc(p)}</p><span class="go">Open bench →</span></a>`).join('')}</div></section>`).join('')+`
+<section class="band"><div><p class="eyebrow">Salt analysis bench</p><h2 class="gk">Drag a bottle to the tube. Watch it fizz.</h2><p>Tests that belong in the same tube carry on in it: group II after group I, Nessler's after NaOH, and the group V precipitate split into three parts. Skip a group and the bench shows you the false precipitate you would really get.</p><div class="btns"><a class="btn pri" href="${A}salt-analysis/index.html">Open the salt bench</a><a class="btn sec" href="${A}salt-analysis/index.html">Start exam mode</a></div></div>
+<div class="demo"><svg width="120" height="230" viewBox="0 0 120 230" role="img" aria-label="Test tube with a white precipitate and rising bubbles"><rect x="38" y="10" width="44" height="200" rx="22" fill="#1F2E3A" stroke="#8FA1B0" stroke-width="2"/><rect x="40" y="110" width="40" height="98" rx="20" fill="#5EEAD4" opacity="0.35"/><rect x="40" y="170" width="40" height="38" rx="18" fill="#F3F5F7" opacity="0.85"/><circle cx="52" cy="140" r="3" fill="#F3F5F7"/><circle cx="66" cy="124" r="2.5" fill="#F3F5F7"/><circle cx="58" cy="100" r="2" fill="#F3F5F7" opacity="0.7"/><circle cx="70" cy="84" r="1.6" fill="#F3F5F7" opacity="0.5"/></svg>
+<div class="tbl"><span class="h">Observation</span><span class="h">Inference</span><span>Brisk effervescence</span><span>May be carbonate</span><span>Lime water turns milky</span><span>CO₃²⁻ confirmed</span><span>Brown ppt, Nessler's</span><span>NH₄⁺ confirmed</span></div></div></section>`;
+</script>
+</body>
+</html>

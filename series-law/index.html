@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Series law practice</title>
+<meta name="description" content="An interactive practice bench for the Class 12 physics experiment verifying the law of resistances in series with a metre bridge. Measure two coils r1 and r2 separately, then joined in series, by wiring the circuit with white leads and moving an always-pressed jockey to find the null point on a live galvanometer, then fill in and check the observation tables and compare Rs with r1 + r2. A virtual physics lab drawn as a 3D-style lab bench.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121416);--ink:light-dark(#17191c,#ebe8e2);--mut:light-dark(#596067,#a3a9b0);--rule:light-dark(#dfe3ec,#2a2f35);--pen:light-dark(#1f3fa6,#a8bbff);--red:#e0362c;--ok:light-dark(#137a37,#66d491);--bad:light-dark(#c02a20,#ff8a80);--bench:#14202B;--pan:#1F2E3A;--brass:#d9b450}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+button{font:600 15px Inter,system-ui,sans-serif;min-height:44px;padding:8px 16px;border:0;border-radius:8px;background:#eceae4;color:#1c1f22;cursor:pointer}
+button:hover{background:#fff}
+button.pri{background:var(--brass)}
+button.pri:hover{background:#ebc864}
+button:focus-visible,input:focus-visible,svg [tabindex]:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+.top{background:var(--bench);color:#f3f1ec;padding:22px max(4vw,16px) 16px}
+.in{max-width:1400px;margin:auto}
+.top .in{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
+h1{font-size:clamp(30px,4.2vw,46px);line-height:1.05;margin:0;font-weight:800}
+.tag{font-size:14px;color:var(--brass);margin:0 0 6px}
+.aim{margin:8px 0 0;color:#c9c6bf;max-width:62ch}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+main{background:var(--bench);padding:0 max(4vw,16px) 28px}
+.lab{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:20px;align-items:start}
+@media(max-width:1000px){.lab{grid-template-columns:minmax(0,1fr)}}
+#bench{width:100%;height:auto;display:block;touch-action:none;user-select:none;-webkit-user-select:none;border-radius:10px}
+.side{color:#f3f1ec;display:grid;gap:14px}
+.side h2{font-size:17px;margin:0 0 8px}
+.pan{background:var(--pan);border-radius:10px;padding:14px 16px}
+#gapnow{margin:0;font-size:16px}#gapnow b{color:var(--brass)}
+#steps{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+#steps li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px;font-size:15px;color:#b9b6b0}
+#steps li b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;border:2px solid #5d6369;font-size:13px}
+#steps li.done{color:#f3f1ec}#steps li.done b{background:#66d491;border-color:#66d491;color:#14301f}
+#steps li.cur{color:#fff}#steps li.cur b{border-color:var(--brass);color:var(--brass)}
+#steps li small{display:block;color:#d6d2c8;font-size:14px;margin-top:2px}
+.ctl{display:grid;gap:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row button{flex:1 1 auto}
+.tog{display:flex;gap:10px;align-items:center;font-size:15px;color:#d6d2c8;min-height:44px;cursor:pointer}
+.tog input{width:20px;height:20px;accent-color:var(--brass)}
+#log{margin:0;padding:0;list-style:none;display:grid;gap:8px;font-size:15px}
+#log li{padding-left:12px;border-left:3px solid #5d6369;color:#d6d2c8}
+#log li:first-child{color:#fff}
+#log li.warn{border-color:var(--red)}#log li.good{border-color:#66d491}
+.obs{padding:32px max(4vw,16px) 48px;background:var(--bg)}
+.obs h2{font-size:clamp(26px,3vw,34px);line-height:1.1;margin:0}
+.obs h3{font-size:19px;margin:26px 0 4px}
+.head{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:baseline;margin-bottom:6px}
+.formula{font:700 22px Kalam,cursive;color:var(--pen);margin:0}
+.cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:32px;align-items:start}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+table{border-collapse:collapse;width:100%}
+th{font-size:14px;font-weight:600;color:var(--mut);text-align:left;padding:6px 8px;border-bottom:2px solid var(--ink)}
+td{border-bottom:1px solid var(--rule);padding:4px 8px;font:20px Kalam,cursive;color:var(--pen)}
+input.v{width:100%;max-width:110px;font:20px Kalam,cursive;color:var(--pen);background:transparent;border:0;border-bottom:2px dashed var(--rule);padding:4px 2px;min-height:40px}
+input.v.ok{border-bottom:2px solid var(--ok)}input.v.bad{border-bottom:2px solid var(--bad)}
+td.st{font:700 20px Inter,sans-serif;width:32px}
+.st.ok{color:var(--ok)}.st.bad{color:var(--bad)}
+#notes{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+#notes li{padding-left:12px;border-left:3px solid var(--bad)}
+#notes li.ok{border-color:var(--ok)}
+.res{font:22px Kalam,cursive;color:var(--pen);display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:6px}
+.res input.v{width:110px;font-size:22px}
+.res .st{font:700 20px Inter,sans-serif}
+#verdict{margin-top:16px}
+.big{font:800 clamp(30px,4.5vw,48px)/1.1 Inter,sans-serif;color:var(--red);margin:6px 0}
+.side2 h3{font-size:18px;margin:22px 0 6px}
+.side2 ul{margin:0;padding-left:20px}
+.side2 p,.side2 li{color:var(--mut)}
+.mut{color:var(--mut);font-size:14px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font:14px Inter,sans-serif;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<style id="lab-theme">
+:root{--bg:light-dark(#F3F5F7,#121A21);--ink:light-dark(#14202B,#E8EDF1);--mut:light-dark(#44525F,#A9B6C1);--rule:light-dark(#D6DDE3,#2A3742);--red:#C2410C;--bench:#14202B;--pan:#1F2E3A;--brass:#5EEAD4}
+body{font-family:Inter,system-ui,sans-serif}
+h1,h2,h3,.big,.top h1{font-family:'Space Grotesk',Inter,sans-serif;letter-spacing:-.01em}
+h1{font-weight:700}
+.tag{text-transform:uppercase;letter-spacing:.08em;font-size:13px;font-weight:600}
+button{border-radius:10px;background:#FFFFFF;color:#14202B;border:1px solid #C3CDD5}
+button:hover{background:#E9EEF2}
+button.pri{background:#5EEAD4;color:#0B2A27;border-color:#5EEAD4}
+button.pri:hover{background:#8DF0E0}
+.pan{border-radius:14px}
+#bench{border-radius:14px}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div>
+    <p class="tag">Experiment 2 · Section A</p>
+    <h1>Metre bridge: resistors in series</h1>
+    <p class="aim">Verify the law of resistances in series. Measure coil r1, then coil r2, then both joined in series, and check that Rs comes out equal to r1 + r2.</p>
+  </div>
+  <div class="acts"><button id="newx">New pair of coils</button><button id="reset">Reset bench</button></div>
+</div></header>
+
+<main><div class="in lab">
+<svg id="bench" viewBox="0 0 1000 640" role="img" aria-label="Lab bench with metre bridge, battery, key, resistance box, two resistance coils, galvanometer and jockey">
+  <defs>
+    <radialGradient id="gTop" cx=".45" cy=".4" r=".8"><stop offset="0" stop-color="#d4d4d2"/><stop offset="1" stop-color="#a9a9a6"/></radialGradient>
+    <linearGradient id="gWood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ee9a3c"/><stop offset=".5" stop-color="#e0862a"/><stop offset="1" stop-color="#c96e1a"/></linearGradient>
+    <linearGradient id="gFrame" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a4520"/><stop offset="1" stop-color="#4d2810"/></linearGradient>
+    <linearGradient id="gCu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5530"/><stop offset=".25" stop-color="#6a3a1c"/><stop offset="1" stop-color="#4a2510"/></linearGradient>
+    <linearGradient id="gBrass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6dc86"/><stop offset=".5" stop-color="#d4a73c"/><stop offset="1" stop-color="#8f6a1e"/></linearGradient>
+    <radialGradient id="gPost" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fffbc2"/><stop offset=".45" stop-color="#f0d21c"/><stop offset="1" stop-color="#9a7f05"/></radialGradient>
+    <linearGradient id="gBatF" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f4f4f2"/><stop offset="1" stop-color="#cfcfcb"/></linearGradient>
+    <linearGradient id="gBox" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d89a5a"/><stop offset="1" stop-color="#a8682e"/></linearGradient>
+    <linearGradient id="gGal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3a3c"/><stop offset="1" stop-color="#17171a"/></linearGradient>
+    <linearGradient id="gPen" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#555"/><stop offset=".35" stop-color="#1a1a1a"/><stop offset="1" stop-color="#050505"/></linearGradient>
+    <radialGradient id="gFace" cx=".5" cy=".9" r=".9"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e6e3da"/></radialGradient>
+    <radialGradient id="gLens" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <filter id="sh" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="5" dy="7" stdDeviation="4" flood-color="#000" flood-opacity=".35"/></filter>
+    <clipPath id="clipL"><circle cx="860" cy="525" r="78"/></clipPath>
+  </defs>
+  <rect width="1000" height="640" fill="url(#gTop)"/>
+
+  <g filter="url(#sh)">
+    <path d="M800 70 L815 42 H965 L950 70 Z" fill="#e9e9e6"/>
+    <path d="M950 70 L965 42 V140 L950 170 Z" fill="#a9a9a5"/>
+    <rect x="800" y="70" width="150" height="100" fill="url(#gBatF)"/>
+    <rect x="812" y="84" width="126" height="44" rx="3" fill="#d9d9d5" stroke="#bdbdb8"/>
+    <g fill="#c4c4bf"><rect x="815" y="138" width="120" height="4"/><rect x="815" y="148" width="120" height="4"/><rect x="815" y="158" width="120" height="4"/></g>
+  </g>
+  <text x="875" y="104" font-size="15" font-weight="800" fill="#3a3a3a" text-anchor="middle">Battery</text>
+  <text x="875" y="121" font-size="13" fill="#5a5a5a" text-anchor="middle">2 V</text>
+  <circle id="led" cx="932" cy="96" r="4.5" fill="#4a4a4a"/>
+  <text x="827" y="40" font-size="15" font-weight="800" fill="#b3261e" text-anchor="middle">+</text>
+  <text x="937" y="40" font-size="17" font-weight="800" fill="#222" text-anchor="middle">−</text>
+  <ellipse cx="845" cy="56" rx="13" ry="6" fill="#b3261e"/><ellipse cx="925" cy="56" rx="13" ry="6" fill="#1e1e1e"/>
+
+  <g filter="url(#sh)">
+    <path d="M520 92 L532 72 H652 L640 92 Z" fill="#2a2a2c"/>
+    <rect x="520" y="92" width="120" height="16" fill="#121214"/>
+    <path d="M640 92 L652 72 V88 L640 108 Z" fill="#000"/>
+    <path d="M534 90 L542 76 H576 L568 90 Z" fill="url(#gBrass)"/>
+    <path d="M592 90 L600 76 H634 L626 90 Z" fill="url(#gBrass)"/>
+  </g>
+  <text x="586" y="62" font-size="14" font-weight="600" fill="#333" text-anchor="middle">Key K</text>
+  <g id="keyplug" data-key="1" style="cursor:pointer"></g>
+
+  <g filter="url(#sh)">
+    <path d="M200 140 L222 104 H482 L460 140 Z" fill="#1c1c1e"/>
+    <path d="M460 140 L482 104 V160 L460 200 Z" fill="#7d4c20"/>
+    <rect x="200" y="140" width="260" height="60" fill="url(#gBox)"/>
+    <path d="M200 152 H460 M200 176 H460 M200 192 H460" stroke="#b97a3e" stroke-width="1" opacity=".6"/>
+    <path d="M236 128 L246 112 H438 L428 128 Z" fill="url(#gBrass)"/>
+  </g>
+  <g id="plugs"></g>
+  <text id="rread" x="330" y="194" fill="#fff8e6" font-size="14" font-weight="700" text-anchor="middle">R = 0 Ω</text>
+  <text x="330" y="96" font-size="13" fill="#333" text-anchor="middle">Resistance box · click a plug to pull it out</text>
+
+  <g id="stands"></g>
+  <text x="600" y="232" font-size="13" font-weight="700" fill="#333" text-anchor="middle">Coil r1</text>
+  <text x="735" y="232" font-size="13" font-weight="700" fill="#333" text-anchor="middle">Coil r2</text>
+
+  <g filter="url(#sh)">
+    <rect x="55" y="250" width="890" height="180" rx="4" fill="url(#gFrame)"/>
+    <rect x="55" y="430" width="890" height="12" fill="#3a1d0a"/>
+  </g>
+  <rect x="68" y="262" width="864" height="156" fill="url(#gWood)"/>
+  <path d="M70 300 Q400 292 930 304 M70 342 Q500 350 930 336 M70 404 Q450 398 930 408" stroke="#b9621a" stroke-width="1.3" fill="none" opacity=".45"/>
+  <g fill="url(#gCu)" stroke="#2e1606" stroke-width="1">
+    <path d="M85 274 H252 V298 H122 V392 H85 Z"/>
+    <rect x="375" y="274" width="250" height="24"/>
+    <path d="M915 274 H748 V298 H878 V392 H915 Z"/>
+  </g>
+  <g fill="#fbe3c4" font-size="13" text-anchor="middle" opacity=".9">
+    <text x="313" y="290">left gap · R</text><text x="687" y="290">right gap · r</text>
+  </g>
+  <g font-size="14" font-weight="800" fill="#3a1d0a" text-anchor="middle">
+    <text x="78" y="410">A</text><text x="235" y="318">a</text><text x="395" y="318">b</text><text x="500" y="318">D</text><text x="605" y="318">c</text><text x="765" y="318">d</text><text x="922" y="410">C</text>
+  </g>
+  <rect x="122" y="392" width="756" height="22" fill="#f3e6c4" stroke="#b08a4a"/>
+  <g id="scale"></g>
+  <line x1="122" y1="386" x2="878" y2="386" stroke="#f2efe6" stroke-width="2.6"/>
+  <line x1="122" y1="387.6" x2="878" y2="387.6" stroke="#7d7a72" stroke-width="1"/>
+  <rect id="wirehit" x="60" y="302" width="880" height="143" fill="transparent" style="cursor:ew-resize"/>
+
+  <g filter="url(#sh)">
+    <path d="M410 492 L426 470 H606 L590 492 Z" fill="#4a4a4d"/>
+    <path d="M590 492 L606 470 V598 L590 622 Z" fill="#0d0d0f"/>
+    <rect x="410" y="492" width="180" height="130" rx="3" fill="url(#gGal)"/>
+  </g>
+  <rect x="424" y="502" width="152" height="94" rx="4" fill="url(#gFace)" stroke="#888"/>
+  <g id="gscale"></g>
+  <text x="500" y="574" font-size="15" font-weight="800" fill="#2a2a2a" text-anchor="middle">G</text>
+  <line id="needle" x1="500" y1="588" x2="500" y2="514" stroke="#e0362c" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="500" cy="588" r="5" fill="#2a2a2a"/>
+  <rect x="424" y="502" width="152" height="94" rx="4" fill="url(#gLens)" pointer-events="none"/>
+
+  <g font-size="14" fill="#2e2e2e">
+    <text x="40" y="490" font-weight="700" font-size="15">Jockey</text>
+    <text x="40" y="512">Always pressed on the wire.</text>
+    <text x="40" y="532">Move your pointer over the bridge.</text>
+    <text x="40" y="552">Read l in the magnifier.</text>
+    <text x="40" y="572">← → nudge 0.1 cm, Shift for 1 cm.</text>
+  </g>
+  <text id="lread" x="40" y="612" fill="#1a1a1a" font-size="18" font-weight="700"></text>
+
+  <line x1="912" y1="585" x2="960" y2="632" stroke="#1a1a1a" stroke-width="16" stroke-linecap="round" filter="url(#sh)"/>
+  <circle cx="860" cy="525" r="84" fill="#222" filter="url(#sh)"/>
+  <g clip-path="url(#clipL)" id="loupe"></g>
+  <circle cx="860" cy="525" r="78" fill="url(#gLens)" pointer-events="none"/>
+  <circle cx="860" cy="525" r="81" fill="none" stroke="#555" stroke-width="3"/>
+  <text x="768" y="628" font-size="13" fill="#333" text-anchor="end">Magnifier: scale under the jockey</text>
+
+  <g id="wires"></g>
+  <path id="rubber" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-dasharray="7 6" pointer-events="none"/>
+  <g id="jockey" tabindex="0" role="slider" aria-label="Jockey position in centimetres" style="cursor:ew-resize"></g>
+  <g id="terms"></g>
+</svg>
+
+<aside class="side">
+  <div class="pan"><p id="gapnow"></p></div>
+  <div class="pan"><h2>Procedure</h2><ol id="steps"></ol></div>
+  <div class="pan ctl">
+    <div class="row"><button id="lft" aria-label="Move jockey left 0.1 cm">◀ 0.1 cm</button><button id="rgt" aria-label="Move jockey right 0.1 cm">0.1 cm ▶</button></div>
+    <div class="row"><button id="chk">Check my wiring</button><button id="undo">Undo</button></div>
+    <label class="tog"><input type="checkbox" id="assist"> Show l as a number (easy mode)</label>
+  </div>
+  <div class="pan"><h2>Lab assistant</h2><ul id="log"></ul></div>
+</aside>
+</div></main>
+
+<section class="obs"><div class="in">
+  <div class="head"><h2>Observations</h2><p class="formula">r = (100 − l) R / l</p></div>
+  <div class="cols">
+    <div>
+      <div id="tables"></div>
+      <div class="row" style="margin-top:16px"><button id="checkt" class="pri">Check my tables</button></div>
+      <ul id="notes"></ul>
+      <h3>Calculations</h3>
+      <div class="res">Rs by calculation = r1 + r2 = <input class="v" id="fcalc" inputmode="decimal" autocomplete="off" aria-label="Rs by calculation"> Ω <span class="st" id="scalc"></span></div>
+      <div class="res">Rs by experiment = <input class="v" id="fexp" inputmode="decimal" autocomplete="off" aria-label="Rs by experiment"> Ω <span class="st" id="sexp"></span></div>
+      <div class="res">Difference = <input class="v" id="fdiff" inputmode="decimal" autocomplete="off" aria-label="Difference"> Ω <span class="st" id="sdiff"></span></div>
+      <div class="row" style="margin-top:12px"><button id="final" class="pri">Check result</button></div>
+      <div id="verdict"></div>
+    </div>
+    <div class="side2">
+      <h3 style="margin-top:0">Theory</h3>
+      <p>At the null point the bridge is balanced, so the resistance in the right gap is r = (100 − l) R / l, with R in the left gap and l measured from the zero end A.</p>
+      <p>Two resistances in series add up: Rs = r1 + r2.</p>
+      <h3>Procedure</h3>
+      <ul><li>Mark the two coils r1 and r2.</li><li>Find r1 and r2 separately, the same way as Experiment 1.</li><li>Connect r1 and r2 in series in the right gap and find Rs.</li><li>Record the observations and compare Rs with r1 + r2.</li></ul>
+      <h3>Precautions</h3>
+      <ul><li>Connections neat, clean and tight; plugs of the resistance box tight.</li><li>Take the key out when you aren't taking a reading.</li><li>Pick R so the null point lands near the middle of the wire.</li></ul>
+      <h3>Sources of error</h3>
+      <ul><li>Loose instrument screws.</li><li>Plugs that aren't clean.</li></ul>
+      <p class="mut">Each new pair of coils has random resistances (r1 between 0.8 and 3 Ω, r2 between 1 and 4 Ω), hidden until you finish.</p>
+    </div>
+  </div>
+</div></section>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const NS='http://www.w3.org/2000/svg';
+const svg=$('#bench');
+const X0=122,PX=7.56;
+const px=l=>X0+PX*l, lAt=x=>Math.max(0,Math.min(100,(x-X0)/PX));
+const PV=[1,2,2,5,10,20,20,50];
+const T={'B+':[845,54],'B-':[925,54],K1:[546,83],K2:[622,83],R1:[220,124],R2:[452,124],U1:[560,190],U2:[640,190],V1:[695,190],V2:[775,190],
+ A:[103,380],a:[235,286],b:[395,286],D:[500,286],c:[605,286],d:[765,286],C:[897,380],G1:[436,610],G2:[564,610],J:[0,294]};
+const TN={'B+':'battery +','B-':'battery −',K1:'key',K2:'key',R1:'resistance box',R2:'resistance box',U1:'coil r1',U2:'coil r1',V1:'coil r2',V2:'coil r2',A:'A',a:'a',b:'b',D:'D',c:'c',d:'d',C:'C',G1:'galvanometer',G2:'galvanometer',J:'jockey'};
+const GN={r1:'coil r1',r2:'coil r2',rs:'r1 and r2 in series',par:'r1 and r2 in parallel',none:'nothing measurable yet'};
+const SEC=[['r1','r1','Coil r1 alone in the right gap'],['r2','r2','Coil r2 alone in the right gap'],['rs','Rs','r1 and r2 in series in the right gap']];
+const STEPS=[
+ ['wired','Connect the circuit with coil r1 in the right gap','Battery → key → A, battery’s other terminal → C. Resistance box across a–b, coil r1 across c–d, galvanometer from D to the jockey.'],
+ ['rout','Take some resistance out of the box','Click a plug on the resistance box. R is the total of the open gaps.'],
+ ['keyin','Insert the key K','Click the gap in the key to put the plug in.'],
+ ['end','Touch near both ends of the wire','Move over the wire near 0 cm, then near 100 cm. The needle should swing opposite ways.'],
+ ['r1','Measure r1: at least 2 readings with different R','Find the null point, write R and l in the r1 table, work out r, then press “Check my tables”.'],
+ ['r2','Swap in coil r2 and measure it','Remove the wires to r1 (click a wire to remove it) and put coil r2 across c–d instead.'],
+ ['rs','Join r1 and r2 in series and measure Rs','c → coil r1 → coil r2 → d. One wire from c to r1, one from r1’s other end to r2, one from r2’s other end to d.'],
+ ['means','Work out the mean of each','Fill in mean r1, mean r2 and mean Rs under the tables.'],
+ ['verify','Compare Rs with r1 + r2','Fill in the calculations and press “Check result”.']];
+
+const blank=()=>[0,1,2].map(()=>({R:'',l:'',X:''}));
+const fresh=()=>({wires:[],plugs:[1,1,1,1,1,1,1,1],key:false,l:62,r1t:+(.8+Math.random()*2.2).toFixed(2),r2t:+(1+Math.random()*3).toFixed(2),
+ rows:{r1:blank(),r2:blank(),rs:blank()},means:{r1:'',r2:'',rs:''},fin:{calc:'',exp:'',diff:''},assist:false,done:{},used:{r1:[],r2:[],rs:[]},log:[],hist:[]});
+let S, pending=null, pressed=true, trip=false, div=0, ang=0, vel=0, endL=null, endR=null, said={}, keyT=0;
+
+const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+const Rv=()=>PV.reduce((s,v,i)=>s+(S.plugs[i]?0:v),0);
+const tp=k=>k==='J'?[px(S.l),297]:T[k];
+const fmt=(n,d=2)=>(+n).toFixed(d);
+const tv=s=>s==='r1'?S.r1t:s==='r2'?S.r2t:S.r1t+S.r2t;
+
+function say(t,k='',once){if(once){if(said[once])return;said[once]=1}
+ if(S.log[0]&&S.log[0].t===t)return;S.log.unshift({t,k});S.log=S.log.slice(0,6);renderLog()}
+function renderLog(){const ul=$('#log');ul.replaceChildren(...S.log.map(m=>{const li=document.createElement('li');li.textContent=m.t;if(m.k)li.className=m.k;return li}))}
+
+{const g=$('#scale');for(let i=0;i<=100;i++){const x=px(i),h=i%10?(i%5?4:7):10;el('line',{x1:x,y1:392,x2:x,y2:392+h,stroke:'#3a2a14','stroke-width':i%10?.7:1.3},g);
+ if(i%10===0)el('text',{x,y:412,'font-size':9,'text-anchor':'middle',fill:'#3a2a14'},g).textContent=i}}
+{const g=$('#gscale'),O=[500,588];for(let d=-30;d<=30;d+=2){const a=d*2*Math.PI/180,r1=d%10?64:60,s=Math.sin(a),c=Math.cos(a);
+ el('line',{x1:O[0]+s*r1,y1:O[1]-c*r1,x2:O[0]+s*70,y2:O[1]-c*70,stroke:'#2a2a2a','stroke-width':d%10?.8:1.6},g);
+ if(d%10===0)el('text',{x:O[0]+s*50,y:O[1]-c*50+4,'font-size':10,'text-anchor':'middle',fill:'#2a2a2a'},g).textContent=Math.abs(d)}
+ el('path',{d:'M439.4 553 A70 70 0 0 1 560.6 553',fill:'none',stroke:'#2a2a2a','stroke-width':1},g)}
+{const g=$('#stands');for(const [x,a,b,col] of [[545,560,640,'#b9bec4'],[680,695,775,'#c9a46a']]){
+ const s=el('g',{filter:'url(#sh)'},g);
+ el('path',{d:`M${x} 200 L${x+12} 180 H${x+122} L${x+110} 200 Z`,fill:'#2b2b2d'},s);
+ el('rect',{x,y:200,width:110,height:14,fill:'#111'},s);
+ el('path',{d:`M${x+110} 200 L${x+122} 180 V194 L${x+110} 214 Z`,fill:'#000'},s);
+ let d=`M${a} 190 V178 H${a+10}`;const n=Math.floor((b-a-20)/8);for(let i=0;i<n;i++){const q=a+10+i*8;d+=` C${q+1} 166 ${q+9} 166 ${q+8} 178 C${q+7} 190 ${q+2} 190 ${q+4} 178`}
+ el('path',{d:d+` L${b-10} 178 H${b} V190`,fill:'none',stroke:col,'stroke-width':2.4},g)}}
+
+function post(g,x,y,on){
+ el('ellipse',{cx:x+2,cy:y+6,rx:10,ry:5,fill:'#000',opacity:.3},g);
+ el('rect',{x:x-6,y:y-2,width:12,height:7,fill:'#9a7f05'},g);
+ el('ellipse',{cx:x,cy:y+5,rx:6,ry:3,fill:'#7a6404'},g);
+ el('ellipse',{cx:x,cy:y-2,rx:on?11:8.5,ry:on?7:5.5,fill:on?'#fff7b0':'url(#gPost)',stroke:on?'#fff':'#806800','stroke-width':on?2.5:1},g);
+ el('ellipse',{cx:x,cy:y-2,rx:2.5,ry:1.6,fill:'#6b5600'},g)}
+function drawTerms(){const g=$('#terms');g.replaceChildren();
+ for(const k in T){const [x,y]=tp(k);post(g,x,y,pending===k);
+  const h=el('circle',{cx:x,cy:y,r:17,fill:'transparent','data-t':k,style:'cursor:crosshair'},g);
+  el('title',{},h).textContent='Terminal: '+TN[k]}}
+function wpath(p,q){const dx=q[0]-p[0],dy=q[1]-p[1],s=40+Math.hypot(dx,dy)*.18;const y1=Math.min(p[1]+s,632),y2=Math.min(q[1]+s,632);return `M${p[0]} ${p[1]-2} C${p[0]} ${y1} ${q[0]} ${y2} ${q[0]} ${q[1]-2}`}
+function drawWires(){const g=$('#wires');g.replaceChildren();
+ S.wires.forEach((w,i)=>{const d=wpath(tp(w[0]),tp(w[1]));
+  el('path',{d,fill:'none',stroke:'#000','stroke-width':5,opacity:.22,transform:'translate(4 6)'},g);
+  el('path',{d,fill:'none',stroke:'#8d8d8a','stroke-width':5.2,'stroke-linecap':'round'},g);
+  el('path',{d,fill:'none',stroke:'#fbfbf9','stroke-width':3.4,'stroke-linecap':'round'},g);
+  const h=el('path',{d,fill:'none',stroke:'transparent','stroke-width':16,'data-w':i,style:'cursor:pointer'},g);
+  el('title',{},h).textContent='Click to remove this wire'})}
+function drawPlugs(){const g=$('#plugs');g.replaceChildren();
+ PV.forEach((v,i)=>{const x=252+i*24.4,y=121;
+  el('text',{x:x-10,y:166,'font-size':12,'text-anchor':'middle',fill:S.plugs[i]?'#f7e3c6':'#fff','font-weight':S.plugs[i]?400:800},g).textContent=v;
+  const k=el('g',{'data-p':i,style:'cursor:pointer'},g);
+  el('rect',{x:x-12,y:y-34,width:24,height:44,fill:'transparent'},k);
+  if(S.plugs[i]){
+   el('ellipse',{cx:x+2,cy:y+3,rx:9,ry:4,fill:'#000',opacity:.35},k);
+   el('ellipse',{cx:x,cy:y,rx:7,ry:3.5,fill:'url(#gBrass)'},k);
+   el('rect',{x:x-6,y:y-20,width:12,height:20,fill:'url(#gPen)'},k);
+   el('ellipse',{cx:x,cy:y-20,rx:6,ry:3,fill:'#3a3a3a'},k)}
+  else{el('ellipse',{cx:x,cy:y,rx:5,ry:2.6,fill:'#1b1004'},k);
+   el('ellipse',{cx:x,cy:y,rx:7.5,ry:3.6,fill:'none',stroke:'#fff3a0','stroke-width':1.2,opacity:.8},k)}
+  el('title',{},k).textContent=(S.plugs[i]?'Take out the ':'Put back the ')+v+' Ω plug'});
+ $('#rread').textContent=`R = ${Rv()} Ω`}
+function drawKey(){const g=$('#keyplug');g.replaceChildren();const x=584,y=84;
+ el('rect',{x:x-14,y:y-36,width:28,height:46,fill:'transparent'},g);
+ if(S.key){el('ellipse',{cx:x+3,cy:y+3,rx:9,ry:4,fill:'#000',opacity:.35},g);el('ellipse',{cx:x,cy:y,rx:7,ry:3.5,fill:'url(#gBrass)'},g);
+  el('rect',{x:x-7,y:y-24,width:14,height:24,fill:'url(#gPen)'},g);el('ellipse',{cx:x,cy:y-24,rx:7,ry:3.5,fill:'#3a3a3a'},g)}
+ else{el('path',{d:`M${x-5} ${y+4} L${x-1} ${y-8} H${x+5} L${x+1} ${y+4} Z`,fill:'#0a0a0a'},g);
+  el('ellipse',{cx:672,cy:112,rx:7,ry:3.5,fill:'url(#gBrass)'},g);el('rect',{x:656,y:100,width:24,height:13,rx:3,fill:'url(#gPen)'},g)}
+ el('title',{},g).textContent=S.key?'Take the key out':'Insert the key'}
+function drawJockey(){const g=$('#jockey'),x=px(S.l),y=3;g.replaceChildren();
+ g.setAttribute('aria-valuenow',S.l.toFixed(1));g.setAttribute('aria-valuemin',0);g.setAttribute('aria-valuemax',100);
+ el('path',{d:`M${x+4} 390 L${x+30} 360 L${x+40} 362 L${x+12} 392 Z`,fill:'#000',opacity:.18},g);
+ el('rect',{x:x-7,y:298+y,width:14,height:66,rx:6,fill:'url(#gPen)'},g);
+ el('rect',{x:x-7,y:350+y,width:14,height:6,fill:'#c9a23a'},g);
+ el('path',{d:`M${x-6} ${362+y} L${x+6} ${362+y} L${x+1.2} ${385+y} L${x-1.2} ${385+y} Z`,fill:'url(#gBrass)'},g);
+ el('ellipse',{cx:x,cy:298+y,rx:7,ry:3,fill:'#4a4a4a'},g);
+ $('#lread').textContent=S.assist?`l = ${S.l.toFixed(1)} cm`:''}
+function drawLoupe(){const g=$('#loupe'),cx=860,k=45;g.replaceChildren();
+ el('rect',{x:770,y:440,width:180,height:170,fill:'#e0862a'},g);
+ el('rect',{x:770,y:500,width:180,height:70,fill:'#f3e6c4'},g);
+ el('line',{x1:770,y1:490,x2:950,y2:490,stroke:'#f2efe6','stroke-width':7},g);
+ el('line',{x1:770,y1:494,x2:950,y2:494,stroke:'#7d7a72','stroke-width':1.5},g);
+ for(let t=Math.ceil((S.l-2.2)*10);t<=(S.l+2.2)*10;t++){if(t<0||t>1000)continue;const x=cx+(t/10-S.l)*k,h=t%10?(t%5?10:17):26;
+  el('line',{x1:x,y1:500,x2:x,y2:500+h,stroke:'#3a2a14','stroke-width':t%10?1:2},g);
+  if(t%10===0)el('text',{x,y:552,'font-size':17,'font-weight':600,'text-anchor':'middle',fill:'#3a2a14'},g).textContent=t/10}
+ el('path',{d:`M${cx-14} 440 L${cx+14} 440 L${cx+2} 490 L${cx-2} 490 Z`,fill:'url(#gBrass)',stroke:'#6b5000'},g);
+ el('line',{x1:cx,y1:490,x2:cx,y2:604,stroke:'#e0362c','stroke-width':1.4},g)}
+
+function nets(key,jk){const p={};const f=x=>{while(p[x]!==x)x=p[x];return x};const u=(a,b)=>{a=f(a);b=f(b);if(a!==b)p[a]=b};
+ for(const k of [...Object.keys(T),'L','M','Q','P'])p[k]=k;
+ u('A','L');u('a','L');u('b','M');u('D','M');u('c','M');u('d','Q');u('C','Q');
+ S.wires.forEach(w=>u(w[0],w[1]));if(key&&S.key)u('K1','K2');if(jk&&pressed)u('J','P');return f}
+function gapOf(n){const L=n('L'),M=n('M'),Q=n('Q');const across=(a,b)=>{const x=n(a),y=n(b);return (x===M&&y===Q)||(x===Q&&y===M)};
+ const a=across('U1','U2'),b=across('V1','V2');
+ if(a&&b)return 'par';if(a)return 'r1';if(b)return 'r2';
+ for(const [u,u2] of [['U1','U2'],['U2','U1']])for(const [v,v2] of [['V1','V2'],['V2','V1']]){const j=n(u2);
+  if(j===n(v)&&![L,M,Q].includes(j)&&((n(u)===M&&n(v2)===Q)||(n(u)===Q&&n(v2)===M)))return 'rs'}
+ return 'none'}
+function topo(){const n=nets(false,false),L=n('L'),M=n('M'),Q=n('Q'),J=n('J'),is=[],cfg=gapOf(n);
+ const pr=(x,y)=>[n(x),n(y)].sort().join('|'),w=(x,y)=>[x,y].sort().join('|');
+ if(L===M||M===Q||L===Q)is.push('Two copper strips are joined straight by a wire. That shorts part of the bridge: remove it.');
+ const rp=pr('R1','R2');
+ if(rp===w(M,Q))is.push('The resistance box is in the right gap. It belongs in the left gap (a–b); the coils go in the right gap (c–d).');
+ else if(rp!==w(L,M))is.push('The resistance box goes across the left gap: one terminal to a, the other to b.');
+ if(cfg==='par')is.push('Both coils go straight across c–d, which puts them in parallel. For this experiment connect them in series: c → r1 → r2 → d.');
+ else if(cfg==='none')is.push('Put a coil across the right gap: one end to c, the other to d. Start with coil r1.');
+ const g=[n('G1'),n('G2')];if(!(g.includes(M)&&g.includes(J)&&![L,M,Q].includes(J)))is.push('The galvanometer goes between the centre terminal D and the jockey.');
+ const b1=n('B+'),b2=n('B-'),k1=n('K1'),k2=n('K2');let pw=false;
+ for(const [p,q] of [[b1,b2],[b2,b1]])for(const [ka,kb] of [[k1,k2],[k2,k1]])
+  if(((p===L&&kb===Q)||(p===Q&&kb===L))&&q===ka&&![L,M,Q].includes(q))pw=true;
+ if(!pw)is.push((b1===L&&b2===Q)||(b1===Q&&b2===L)?'The battery goes straight to A and C, so there is no way to switch it off. Put the key in series with it.':'Power: battery + → key → A, and battery − → C (or the other way round). The key sits in series with the battery.');
+ return {is,cfg}}
+function solve(){const f=nets(true,true),id={};let n=0;const nd=k=>{const r=f(k);if(!(r in id))id[r]=n++;return id[r]};
+ const E=2,rb=.3,RW=2,RG=100,els=[];const res=(a,b,r)=>els.push([nd(a),nd(b),1/Math.max(r,1e-4)]);
+ const bp=nd('B+'),bm=nd('B-');res('B+','B-',rb);res('R1','R2',Rv());res('U1','U2',S.r1t);res('V1','V2',S.r2t);res('G1','G2',RG);
+ res('L','P',Math.max(S.l,.01)*RW/100);res('P','Q',Math.max(100-S.l,.01)*RW/100);
+ const A=Array.from({length:n},()=>new Float64Array(n+1));for(let i=0;i<n;i++)A[i][i]=1e-9;
+ for(const [a,b,g] of els){if(a===b)continue;A[a][a]+=g;A[b][b]+=g;A[a][b]-=g;A[b][a]-=g}
+ if(bp!==bm){A[bp][n]+=E/rb;A[bm][n]-=E/rb}
+ for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(A[r][c])>Math.abs(A[p][c]))p=r;[A[c],A[p]]=[A[p],A[c]];const d=A[c][c];
+  for(let r=0;r<n;r++){if(r===c)continue;const m=A[r][c]/d;if(m)for(let k=c;k<=n;k++)A[r][k]-=m*A[c][k]}}
+ const V=k=>A[nd(k)][n]/A[nd(k)][nd(k)];
+ return {ig:(V('G1')-V('G2'))/RG,ib:bp===bm?E/rb:(E-(V('B+')-V('B-')))/rb}}
+
+function update(){
+ const r=solve();trip=r.ib>4;
+ div=trip?0:r.ig/1e-5;
+ const tt=topo(),ok=tt.is.length===0,cfg=tt.cfg,d=S.done;
+ $('#gapnow').innerHTML=`Right gap holds: <b>${GN[cfg]}</b>`;
+ $('#led').setAttribute('fill',trip?'#ff3b30':'#4cd964');
+ if(trip)say('Overload! The battery is shorted: something joins its terminals through almost no resistance. Find that wire and remove it.','warn','trip'+S.wires.length);
+ if(!trip){
+  if(!S.key){if(ok)say('The jockey is on the wire but the needle doesn’t move: the key is out, so no current flows.','','keyout')}
+  else{
+   const a=Math.abs(div);
+   if(!ok&&a<.2)say('No deflection anywhere? Press “Check my wiring” for a hint.','warn','nodef');
+   if(S.l<8)endL=div;if(S.l>92)endR=div;
+   if(endL!==null&&endR!==null){
+    if(endL*endR<0&&Math.abs(endL)>1&&Math.abs(endR)>1){if(!d.end){d.end=1;say('Opposite deflections at the two ends: your connections are right. Now hunt for the null point.','good')}}
+    else say('The needle goes the same way at both ends (or doesn’t move at one end). That means a fault in the circuit. Fix it and try again.','warn');
+    endL=endR=null}
+   if(ok&&a<.5&&S.l>1&&S.l<99&&S.used[cfg]){const R=Rv();
+    if(!S.used[cfg].includes(R)){S.used[cfg].push(R);say(`Null point with ${GN[cfg]} in the right gap and R = ${R} Ω. Read l and write it in the ${cfg==='rs'?'Rs':cfg} table.`,'good')}}
+  }}
+ drawWires();drawTerms();drawJockey();drawLoupe();steps(tt);save()}
+function steps(tt){tt=tt||topo();const base=tt.is.length===0||(S.done.r1&&tt.cfg!=='none'&&tt.cfg!=='par'&&tt.is.length===0);
+ const live={wired:base||!!S.done.r1,rout:Rv()>0||!!S.done.r1,keyin:S.key||!!S.done.r1};let cur=false;
+ $('#steps').innerHTML=STEPS.map(([k,t,h],i)=>{const dn=live[k]??!!S.done[k];let c=dn?'done':'';
+  if(!dn&&!cur){cur=true;c='cur'}return `<li class="${c}"><b>${dn?'✓':i+1}</b><span>${t}${c==='cur'?`<small>${h}</small>`:''}</span></li>`}).join('')}
+function save(){try{localStorage.setItem('mb2',JSON.stringify(S))}catch(e){}}
+
+const still=matchMedia('(prefers-reduced-motion: reduce)');
+function tick(){const t=Math.max(-32,Math.min(32,div))*2;
+ if(still.matches){ang=t}else{vel+=(t-ang)*.08;vel*=.8;ang+=vel;if(Math.abs(ang)>66){ang=Math.sign(ang)*66;vel*=-.3}}
+ $('#needle').setAttribute('transform',`rotate(${ang.toFixed(2)} 500 588)`);requestAnimationFrame(tick)}
+
+const pt=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())};
+function push(){S.hist.push(JSON.stringify(S.wires));S.hist=S.hist.slice(-40)}
+const inBridge=p=>p.x>60&&p.x<940&&p.y>302&&p.y<445;
+function follow(p){const l=Math.round(lAt(p.x)*100)/100;if(l!==S.l){S.l=l;update()}}
+svg.addEventListener('pointerdown',e=>{const t=e.target,ds=t.dataset;const g=t.closest('[data-p],[data-key]');
+ if(ds.t){e.preventDefault();
+  if(!pending){pending=ds.t;drawTerms();return}
+  if(pending===ds.t){pending=null;$('#rubber').setAttribute('d','');drawTerms();return}
+  const a=pending,b=ds.t;pending=null;$('#rubber').setAttribute('d','');
+  if(S.wires.some(w=>(w[0]===a&&w[1]===b)||(w[0]===b&&w[1]===a))){say('Those two terminals are already joined.');drawTerms();return}
+  push();S.wires.push([a,b]);say(`Wire: ${TN[a]} (${a}) → ${TN[b]} (${b}).`);update();return}
+ if(ds.w!==undefined){push();S.wires.splice(+ds.w,1);say('Wire removed.');update();return}
+ if(g&&g.dataset.p!==undefined){const i=+g.dataset.p;S.plugs[i]=S.plugs[i]?0:1;drawPlugs();update();return}
+ if(g&&g.dataset.key){S.key=!S.key;keyT=Date.now();drawKey();say(S.key?'Key inserted: current flows through the bridge.':'Key taken out.');update();return}
+ if(inBridge(pt(e))){follow(pt(e));return}
+ if(pending){pending=null;$('#rubber').setAttribute('d','');drawTerms()}});
+svg.addEventListener('pointermove',e=>{const p=pt(e);
+ if(pending){$('#rubber').setAttribute('d',wpath(tp(pending),[p.x,p.y]))}
+ if(inBridge(p))follow(p)});
+const nudge=d=>{S.l=Math.max(0,Math.min(100,Math.round((S.l+d)*10)/10));update()};
+$('#lft').onclick=()=>nudge(-.1);$('#rgt').onclick=()=>nudge(.1);
+addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){if(document.activeElement===$('#jockey')||document.activeElement===document.body){e.preventDefault();nudge((e.key==='ArrowLeft'?-1:1)*(e.shiftKey?1:.1))}}
+ if(e.key==='Escape'&&pending){pending=null;$('#rubber').setAttribute('d','');drawTerms()}});
+$('#chk').onclick=()=>{const {is,cfg}=topo();if(!is.length)say(`Wiring looks right. The right gap holds ${GN[cfg]}.`,'good');else say(is[0]+(is.length>1?` (${is.length-1} more thing${is.length>2?'s':''} to fix after this.)`:''),'warn')};
+$('#undo').onclick=()=>{if(!S.hist.length){say('Nothing to undo.');return}S.wires=JSON.parse(S.hist.pop());say('Undone.');update()};
+$('#assist').onchange=e=>{S.assist=e.target.checked;update()};
+setInterval(()=>{if(S.key&&Date.now()-keyT>60000)say('Tip: take the key out between readings. A steady current heats the wire and changes its resistance.','','heat')},5000);
+
+const inp=(id,lab,cls)=>`<input class="v ${cls||''}" id="${id}" inputmode="decimal" autocomplete="off" aria-label="${lab}">`;
+function renderTables(){$('#tables').innerHTML=SEC.map(([s,lab,desc])=>`<h3>${lab}: ${desc}</h3>
+ <div class="scroll"><table class="stack"><thead><tr><th>No.</th><th>R (Ω)</th><th>l (cm)</th><th>100 − l (cm)</th><th>${lab} (Ω)</th><th></th></tr></thead><tbody>${
+ S.rows[s].map((r,i)=>{const l=parseFloat(r.l),c=r.c||{};return `<tr><td>${i+1}</td><td>${inp(`${s}${i}R`,`${lab} row ${i+1} R`,c.R)}</td><td>${inp(`${s}${i}l`,`${lab} row ${i+1} l`,c.l)}</td><td id="${s}${i}m">${l>0&&l<100?fmt(100-l,1):''}</td><td>${inp(`${s}${i}X`,`${lab} row ${i+1} ${lab}`,c.X)}</td><td class="st ${r.st||''}">${r.st==='ok'?'✓':r.st==='bad'?'✗':''}</td></tr>`}).join('')
+ }</tbody></table></div>
+ <div class="res">Mean ${lab} = ${inp('m_'+s,'Mean '+lab,S.mc&&S.mc[s])} Ω <span class="st ${S.mc&&S.mc[s]||''}">${S.mc&&S.mc[s]==='ok'?'✓':S.mc&&S.mc[s]==='bad'?'✗':''}</span></div>`).join('');
+ SEC.forEach(([s])=>{S.rows[s].forEach((r,i)=>['R','l','X'].forEach(f=>{$(`#${s}${i}${f}`).value=r[f]}));$('#m_'+s).value=S.means[s]})}
+$('#tables').addEventListener('input',e=>{const n=e.target,id=n.id;n.classList.remove('ok','bad');
+ if(id.startsWith('m_')){S.means[id.slice(2)]=n.value;save();return}
+ const s=id.slice(0,2),i=+id[2],f=id.slice(3);S.rows[s][i][f]=n.value;
+ if(f==='l'){const l=parseFloat(n.value);$(`#${s}${i}m`).textContent=l>0&&l<100?fmt(100-l,1):''}save()});
+let good={r1:[],r2:[],rs:[]};
+const avg=a=>a.reduce((s,g)=>s+g.X,0)/a.length;
+function checkTables(){const notes=[];S.mc={};
+ SEC.forEach(([s,lab])=>{good[s]=[];
+  S.rows[s].forEach((r,i)=>{r.st='';r.c={};if(r.R===''&&r.l===''&&r.X==='')return;const n=`${lab} row ${i+1}`,R=parseFloat(r.R),l=parseFloat(r.l),X=parseFloat(r.X);r.st='bad';
+   if(!(R>0)){notes.push(`${n}: write the R you took out of the box.`);r.c.R='bad';return}
+   if(!S.used[s].includes(R)){notes.push(`${n}: you haven’t found a null point with ${GN[s]} in the gap and R = ${R} Ω yet.`);r.c.R='bad';return}
+   r.c.R='ok';
+   if(!(l>0&&l<100)){notes.push(`${n}: l is the length from A to the jockey, between 0 and 100 cm.`);r.c.l='bad';return}
+   const e=Math.abs(l-100*R/(R+tv(s)));
+   if(e>1){notes.push(`${n}: that isn’t the null point for R = ${R} Ω. Find it again and read the scale right under the jockey’s edge.`);r.c.l='bad';return}
+   if(e>.3){notes.push(`${n}: close, but read l more carefully, to the nearest millimetre (0.1 cm).`);r.c.l='bad';return}
+   r.c.l='ok';const Xe=(100-l)*R/l;
+   if(!(Math.abs(X-Xe)<=Math.max(.015,Xe*.01))){notes.push(`${n}: l is right. Recheck ${lab} = (100 − l) × R / l.`);r.c.X='bad';return}
+   r.c.X='ok';r.st='ok';good[s].push({R,X})});
+  const dR=new Set(good[s].map(g=>g.R)).size;
+  if(dR>=2){S.done[s]=1}else if(S.rows[s].some(r=>r.R!==''||r.l!==''))notes.push(`${lab}: ${good[s].length} correct reading${good[s].length===1?'':'s'} so far. You need at least 2 with different R.`);
+  if(S.means[s]!==''){
+   if(!S.done[s]){S.mc[s]='bad';notes.push(`Mean ${lab}: get 2 correct readings first.`)}
+   else if(Math.abs(parseFloat(S.means[s])-avg(good[s]))<=.011)S.mc[s]='ok';
+   else{S.mc[s]='bad';notes.push(`Mean ${lab}: add the ${lab} values of your ${good[s].length} correct rows and divide by ${good[s].length}.`)}}});
+ S.done.means=SEC.every(([s])=>S.mc[s]==='ok')?1:0;
+ if(S.done.means)notes.push('ok|All three means are right. Now fill in the calculations.');
+ else if(!notes.length)notes.push('ok|Everything so far is correct.');
+ renderTables();
+ $('#notes').innerHTML='';notes.forEach(t=>{const li=document.createElement('li');if(t.startsWith('ok|')){li.className='ok';t=t.slice(3)}li.textContent=t;$('#notes').appendChild(li)});
+ steps();save()}
+$('#checkt').onclick=checkTables;
+for(const k of ['calc','exp','diff'])$('#f'+k).oninput=e=>{S.fin[k]=e.target.value;e.target.classList.remove('ok','bad');$('#s'+k).textContent='';save()};
+$('#final').onclick=()=>{checkTables();const v=$('#verdict');v.replaceChildren();const p=t=>{const e=document.createElement('p');e.textContent=t;v.appendChild(e);return e};
+ if(!S.done.means){p('First get all three tables and their means right.').style.color='var(--bad)';return}
+ const m1=+S.means.r1,m2=+S.means.r2,ms=+S.means.rs,c=parseFloat(S.fin.calc),x=parseFloat(S.fin.exp),df=parseFloat(S.fin.diff);
+ const chk=[['calc',Math.abs(c-(m1+m2))<=.011,'Rs by calculation is your mean r1 + mean r2.'],['exp',Math.abs(x-ms)<=.011,'Rs by experiment is your mean Rs from the third table.'],['diff',Math.abs(df-Math.abs(c-x))<=.011,'Difference = Rs by calculation − Rs by experiment (as a positive number).']];
+ let all=true;for(const [k,ok,msg] of chk){$('#f'+k).classList.toggle('ok',ok);$('#f'+k).classList.toggle('bad',!ok);$('#s'+k).className='st '+(ok?'ok':'bad');$('#s'+k).textContent=ok?'✓':'✗';if(!ok){all=false;p(msg).style.color='var(--bad)'}}
+ if(!all)return;
+ S.done.verify=1;steps();save();const pc=Math.abs(c-x)/c*100;
+ if(pc<=5){p('Result');const b=p('Rs = r1 + r2 verified');b.className='big';
+  p(`Rs by experiment (${fmt(x)} Ω) and by calculation (${fmt(c)} Ω) differ by ${pc.toFixed(1)} %. Within the limits of experimental error they are the same, so the law of resistances in series is verified.`)}
+ else p(`Your values differ by ${pc.toFixed(1)} %, which is too large to call the law verified. Recheck your l readings.`).style.color='var(--bad)';
+ p(`The true values were r1 = ${fmt(S.r1t)} Ω, r2 = ${fmt(S.r2t)} Ω, so Rs = ${fmt(S.r1t+S.r2t)} Ω.`);
+ const btn=document.createElement('button');btn.className='pri';btn.textContent='Practise again with new coils';btn.onclick=newPair;v.appendChild(btn)};
+
+function newPair(){S.r1t=+(.8+Math.random()*2.2).toFixed(2);S.r2t=+(1+Math.random()*3).toFixed(2);
+ S.rows={r1:blank(),r2:blank(),rs:blank()};S.means={r1:'',r2:'',rs:''};S.fin={calc:'',exp:'',diff:''};S.mc={};S.used={r1:[],r2:[],rs:[]};
+ S.done={end:S.done.end};said={};fillFin();$('#verdict').replaceChildren();$('#notes').replaceChildren();renderTables();
+ say('A new pair of coils is on the bench. Measure r1, r2 and Rs again.','good');update();scrollTo({top:0,behavior:'smooth'})}
+$('#newx').onclick=newPair;
+$('#reset').onclick=()=>{S=fresh();said={};pending=null;init();say('Bench cleared. Start by wiring the circuit: click a terminal, then another.')};
+function fillFin(){for(const k of ['calc','exp','diff']){$('#f'+k).value=S.fin[k]||'';$('#f'+k).classList.remove('ok','bad');$('#s'+k).textContent=''}}
+
+function init(){$('#assist').checked=S.assist;fillFin();drawPlugs();drawKey();renderTables();renderLog();update()}
+function load(){try{const d=JSON.parse(localStorage.getItem('mb2'));if(d&&d.wires)return d}catch(e){}return null}
+const start=d=>{S=Object.assign(fresh(),d||{});init();
+ if(!d)say('Start by wiring the circuit with coil r1 in the right gap: click a terminal, then another to join them. Click a wire to remove it.')};
+start(load());
+requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>

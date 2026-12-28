@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>p-n junction diode practice</title>
+<meta name="description" content="An interactive practice bench for the Class 12 physics experiment drawing the I–V characteristic curves of a p-n junction diode in forward and reverse bias. Wire a variable DC supply, plug key, diode, voltmeter with two ranges, milliammeter and microammeter with white leads, turn the supply knob, read analogue meters on magnified scales, then fill in the tables and plot both characteristic curves.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121416);--ink:light-dark(#17191c,#ebe8e2);--mut:light-dark(#596067,#a3a9b0);--rule:light-dark(#dfe3ec,#2a2f35);--pen:light-dark(#1f3fa6,#a8bbff);--red:#e0362c;--ok:light-dark(#137a37,#66d491);--bad:light-dark(#c02a20,#ff8a80);--bench:#14202B;--pan:#1F2E3A;--brass:#d9b450}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+button{font:600 15px Inter,system-ui,sans-serif;min-height:44px;padding:8px 14px;border:0;border-radius:8px;background:#eceae4;color:#1c1f22;cursor:pointer}
+button:hover{background:#fff}
+button.pri{background:var(--brass)}
+button.pri:hover{background:#ebc864}
+button:focus-visible,input:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+.top{background:var(--bench);color:#f3f1ec;padding:22px max(4vw,16px) 16px}
+.in{max-width:1400px;margin:auto}
+.top .in{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
+h1{font-size:clamp(30px,4.2vw,46px);line-height:1.05;margin:0;font-weight:800}
+.tag{font-size:14px;color:var(--brass);margin:0 0 6px}
+.aim{margin:8px 0 0;color:#c9c6bf;max-width:62ch}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+main{background:var(--bench);padding:0 max(4vw,16px) 28px}
+.lab{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:20px;align-items:start}
+@media(max-width:1000px){.lab{grid-template-columns:minmax(0,1fr)}}
+#bench{width:100%;height:auto;display:block;touch-action:none;user-select:none;-webkit-user-select:none;border-radius:10px}
+.side{color:#f3f1ec;display:grid;gap:14px}
+.side h2{font-size:17px;margin:0 0 8px}
+.pan{background:var(--pan);border-radius:10px;padding:14px 16px}
+#status{margin:0;font-size:16px;display:grid;gap:2px}#status b{color:var(--brass)}
+#steps{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+#steps li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px;font-size:15px;color:#b9b6b0}
+#steps li b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;border:2px solid #5d6369;font-size:13px}
+#steps li.done{color:#f3f1ec}#steps li.done b{background:#66d491;border-color:#66d491;color:#14301f}
+#steps li.cur{color:#fff}#steps li.cur b{border-color:var(--brass);color:var(--brass)}
+#steps li small{display:block;color:#d6d2c8;font-size:14px;margin-top:2px}
+.ctl{display:grid;gap:10px}
+.ctl h2{margin:0}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row button{flex:1 1 auto}
+.nud{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;align-items:center;font-size:15px;color:#d6d2c8}
+.tog{display:flex;gap:10px;align-items:center;font-size:15px;color:#d6d2c8;min-height:44px;cursor:pointer}
+.tog input{width:20px;height:20px;accent-color:var(--brass)}
+#log{margin:0;padding:0;list-style:none;display:grid;gap:8px;font-size:15px}
+#log li{padding-left:12px;border-left:3px solid #5d6369;color:#d6d2c8}
+#log li:first-child{color:#fff}
+#log li.warn{border-color:var(--red)}#log li.good{border-color:#66d491}
+.obs{padding:32px max(4vw,16px) 48px;background:var(--bg)}
+.obs h2{font-size:clamp(26px,3vw,34px);line-height:1.1;margin:0}
+.obs h3{font-size:19px;margin:26px 0 4px}
+.head{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:baseline;margin-bottom:14px}
+.formula{font:700 22px Kalam,cursive;color:var(--pen);margin:0}
+.cols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:32px;align-items:start}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+table{border-collapse:collapse;width:100%}
+th{font-size:14px;font-weight:600;color:var(--mut);text-align:left;padding:6px 6px;border-bottom:2px solid var(--ink);vertical-align:bottom}
+td{border-bottom:1px solid var(--rule);padding:4px 6px;font:20px Kalam,cursive;color:var(--pen)}
+input.v{width:100%;max-width:96px;font:20px Kalam,cursive;color:var(--pen);background:transparent;border:0;border-bottom:2px dashed var(--rule);padding:4px 2px;min-height:40px}
+input.v.ok{border-bottom:2px solid var(--ok)}input.v.bad{border-bottom:2px solid var(--bad)}
+td.st{font:700 20px Inter,sans-serif;width:30px}
+.st.ok{color:var(--ok)}.st.bad{color:var(--bad)}
+.consts{font:20px Kalam,cursive;color:var(--pen);margin:0 0 8px}
+#notes{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+#notes li{padding-left:12px;border-left:3px solid var(--bad)}
+#notes li.ok{border-color:var(--ok)}
+.res{font:22px Kalam,cursive;color:var(--pen);display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:6px}
+.res input.v{width:110px;font-size:22px}
+.res .st{font:700 20px Inter,sans-serif}
+#verdict{margin-top:16px}
+.big{font:800 clamp(30px,4.5vw,48px)/1.1 Inter,sans-serif;color:var(--red);margin:6px 0}
+.side2 h3{font-size:18px;margin:22px 0 6px}
+.side2 ul{margin:0;padding-left:20px}
+.side2 p,.side2 li{color:var(--mut)}
+.mut{color:var(--mut);font-size:14px}
+@media(max-width:700px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:9em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8.5em;margin-inline-start:-9em;white-space:normal;font:14px Inter,sans-serif;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<style>
+.graph{width:100%;max-width:520px;height:auto;display:block;margin-top:10px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+@media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}}
+.nud{grid-template-columns:70px 1fr 1fr}
+</style>
+<style id="lab-theme">
+:root{--bg:light-dark(#F3F5F7,#121A21);--ink:light-dark(#14202B,#E8EDF1);--mut:light-dark(#44525F,#A9B6C1);--rule:light-dark(#D6DDE3,#2A3742);--red:#C2410C;--bench:#14202B;--pan:#1F2E3A;--brass:#5EEAD4}
+body{font-family:Inter,system-ui,sans-serif}
+h1,h2,h3,.big,.top h1{font-family:'Space Grotesk',Inter,sans-serif;letter-spacing:-.01em}
+h1{font-weight:700}
+.tag{text-transform:uppercase;letter-spacing:.08em;font-size:13px;font-weight:600}
+button{border-radius:10px;background:#FFFFFF;color:#14202B;border:1px solid #C3CDD5}
+button:hover{background:#E9EEF2}
+button.pri{background:#5EEAD4;color:#0B2A27;border-color:#5EEAD4}
+button.pri:hover{background:#8DF0E0}
+.pan{border-radius:14px}
+#bench{border-radius:14px}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div>
+    <p class="tag">Experiment 8 · Section B</p>
+    <h1>p-n junction diode: I–V curves</h1>
+    <p class="aim">Draw the I–V characteristic curves of a p-n junction diode in forward bias and reverse bias. Wire the circuit, raise the voltage step by step and read the voltmeter and the milliammeter or microammeter.</p>
+  </div>
+  <div class="acts"><button id="newx">New diode</button><button id="reset">Reset bench</button></div>
+</div></header>
+
+<main><div class="in lab">
+<svg id="bench" viewBox="0 0 1000 640" role="img" aria-label="Lab bench with a variable DC supply, plug key, diode board, a two-range voltmeter, a milliammeter and a microammeter, with magnified meter scales">
+  <defs>
+    <radialGradient id="gTop" cx=".45" cy=".4" r=".8"><stop offset="0" stop-color="#d4d4d2"/><stop offset="1" stop-color="#a9a9a6"/></radialGradient>
+    <linearGradient id="gBrass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6dc86"/><stop offset=".5" stop-color="#d4a73c"/><stop offset="1" stop-color="#8f6a1e"/></linearGradient>
+    <radialGradient id="gPost" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fffbc2"/><stop offset=".45" stop-color="#f0d21c"/><stop offset="1" stop-color="#9a7f05"/></radialGradient>
+    <linearGradient id="gTr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5b6470"/><stop offset="1" stop-color="#3b424b"/></linearGradient>
+    <linearGradient id="gBox" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d89a5a"/><stop offset="1" stop-color="#a8682e"/></linearGradient>
+    <linearGradient id="gGal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3a3c"/><stop offset="1" stop-color="#17171a"/></linearGradient>
+    <linearGradient id="gPen" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#555"/><stop offset=".35" stop-color="#1a1a1a"/><stop offset="1" stop-color="#050505"/></linearGradient>
+    <radialGradient id="gFace" cx=".5" cy=".9" r=".9"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e6e3da"/></radialGradient>
+    <radialGradient id="gKnob" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#6b6f75"/><stop offset="1" stop-color="#16181b"/></radialGradient>
+    <radialGradient id="gLens" cx=".4" cy=".2" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <clipPath id="clipIV"><rect x="690" y="46" width="290" height="70" rx="8"/></clipPath>
+    <clipPath id="clipIA"><rect x="690" y="156" width="290" height="70" rx="8"/></clipPath>
+    <filter id="sh" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="5" dy="7" stdDeviation="4" flood-color="#000" flood-opacity=".35"/></filter>
+  </defs>
+  <rect width="1000" height="640" fill="url(#gTop)"/>
+
+  <g filter="url(#sh)">
+    <path d="M40 72 L58 44 H248 L230 72 Z" fill="#6c7580"/>
+    <path d="M230 72 L248 44 V142 L230 170 Z" fill="#2a3036"/>
+    <rect x="40" y="72" width="190" height="98" fill="url(#gTr)"/>
+  </g>
+  <text x="135" y="92" font-size="13" font-weight="800" fill="#f0f0f0" text-anchor="middle">Variable DC supply</text>
+  <text x="96" y="110" font-size="11" fill="#cfd5db" text-anchor="middle">0–20 V, with 100 Ω</text>
+  <text x="96" y="124" font-size="11" fill="#cfd5db" text-anchor="middle">protective resistor</text>
+  <g id="knob"></g>
+  <text x="80" y="38" font-size="15" font-weight="800" fill="#b3261e" text-anchor="middle">+</text>
+  <text x="190" y="38" font-size="17" font-weight="800" fill="#222" text-anchor="middle">−</text>
+
+  <g font-size="14" fill="#2e2e2e">
+    <text x="272" y="40" font-weight="700" font-size="15">On the bench</text>
+    <text x="272" y="60">Click a terminal, then another, to wire.</text>
+    <text x="272" y="78">Click a wire to remove it.</text>
+    <text x="272" y="96">Click the key’s gap to insert its plug.</text>
+    <text x="272" y="114">Turn the supply knob with the</text>
+    <text x="272" y="132">buttons on the right.</text>
+  </g>
+
+  <g id="keys"></g>
+
+  <g filter="url(#sh)">
+    <path d="M300 230 L316 206 H516 L500 230 Z" fill="#c98d4f"/>
+    <path d="M500 230 L516 206 V256 L500 280 Z" fill="#7d4c20"/>
+    <rect x="300" y="230" width="200" height="50" fill="url(#gBox)"/>
+  </g>
+  <path d="M340 255 H380 M420 255 H460" stroke="#222" stroke-width="2"/>
+  <path d="M380 241 L420 255 L380 269 Z" fill="#222"/><path d="M420 240 V270" stroke="#222" stroke-width="3"/>
+  <text x="400" y="296" font-size="13" font-weight="700" fill="#333" text-anchor="middle">p-n junction diode</text>
+  <text x="330" y="244" font-size="13" font-weight="800" fill="#3a2008" text-anchor="middle">p</text>
+  <text x="470" y="244" font-size="13" font-weight="800" fill="#3a2008" text-anchor="middle">n</text>
+
+  <g id="meters"></g>
+  <g id="insets"></g>
+
+  <g id="wires"></g>
+  <path id="rubber" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-dasharray="7 6" pointer-events="none"/>
+  <g id="terms"></g>
+</svg>
+
+<aside class="side">
+  <div class="pan"><div id="status"></div></div>
+  <div class="pan"><h2>Procedure</h2><ol id="steps"></ol></div>
+  <div class="pan ctl">
+    <h2>Supply knob</h2>
+    <div class="nud">Coarse <button data-e="-0.5">◀ turn down</button><button data-e="0.5">turn up ▶</button></div>
+    <div class="nud">Fine <button data-e="-0.02">◀ a little</button><button data-e="0.02">a little ▶</button></div>
+    <p class="mut" style="margin:0;color:#b9b6b0">Arrow keys turn the knob finely (Shift for coarse). Read the voltage on the voltmeter.</p>
+    <div class="row"><button id="zero">Turn knob to zero</button></div>
+    <div class="row"><button id="chk">Check my wiring</button><button id="undo">Undo</button></div>
+    <label class="tog"><input type="checkbox" id="assist"> Show meter readings as numbers (easy mode)</label>
+  </div>
+  <div class="pan"><h2>Lab assistant</h2><ul id="log"></ul></div>
+</aside>
+</div></main>
+
+<section class="obs"><div class="in">
+  <div class="head"><h2>Observations</h2><p class="formula">Forward: 1.5 V voltmeter, mA meter &nbsp;·&nbsp; Reverse: 20 V voltmeter, μA meter</p></div>
+  <div class="cols">
+    <div>
+      <p class="consts">Least counts: voltmeter 0.025 V (1.5 V range) or 0.5 V (20 V range); milliammeter 0.25 mA; microammeter 2 μA</p>
+      <div class="two">
+        <div><h3 style="margin-top:6px">Forward bias</h3><table class="stack"><thead><tr><th>No.</th><th>V<sub>F</sub> (V)</th><th>I<sub>F</sub> (mA)</th><th></th></tr></thead><tbody id="tbF"></tbody></table></div>
+        <div><h3 style="margin-top:6px">Reverse bias</h3><table class="stack"><thead><tr><th>No.</th><th>V<sub>R</sub> (V)</th><th>I<sub>R</sub> (μA)</th><th></th></tr></thead><tbody id="tbR"></tbody></table></div>
+      </div>
+      <p class="mut">Each reading is divisions × least count, written as a value (for example 0.375 V, 1.25 mA).</p>
+      <div class="row"><button id="checkt" class="pri">Check my tables</button></div>
+      <ul id="notes"></ul>
+      <h3>Graphs</h3>
+      <div class="two"><svg id="gF" class="graph" viewBox="0 0 460 380" role="img" aria-label="Forward characteristic"></svg><svg id="gR" class="graph" viewBox="0 0 460 380" role="img" aria-label="Reverse characteristic"></svg></div>
+      <div class="res">Knee (cut-in) voltage from the forward curve ≈ <input class="v" id="mK" inputmode="decimal" autocomplete="off" aria-label="Knee voltage"> V <span class="st" id="sK"></span></div>
+      <div class="row" style="margin-top:12px"><button id="final" class="pri">Check result</button></div>
+      <div id="verdict"></div>
+    </div>
+    <div class="side2">
+      <h3 style="margin-top:0">Theory</h3>
+      <p><b>Forward bias:</b> p side to the positive terminal, n side to the negative. Almost no current flows until the knee (cut-in) voltage; after that the current rises steeply.</p>
+      <p><b>Reverse bias:</b> p side to the negative terminal, n side to the positive. Only a tiny current (microamperes) flows, increasing slowly, until breakdown at a much higher voltage.</p>
+      <h3>Circuit</h3>
+      <ul><li>Series loop: supply + → key → ammeter (+ to −) → diode → supply −.</li><li>Voltmeter across the diode, + terminal on the higher-potential side.</li><li>Forward: diode p towards supply +, voltmeter 1.5 V range, milliammeter.</li><li>Reverse: diode n towards supply +, voltmeter 20 V range, microammeter.</li></ul>
+      <h3>Precautions</h3>
+      <ul><li>Connections neat, clean and tight.</li><li>Insert the key only while taking readings.</li><li>Don’t apply a reverse voltage near breakdown.</li><li>Note the least count and zero error of each meter.</li></ul>
+      <h3>Sources of error</h3>
+      <ul><li>The junction diode may be faulty.</li></ul>
+      <p class="mut">Each new diode has slightly different characteristics.</p>
+    </div>
+  </div>
+</div></section>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const NS='http://www.w3.org/2000/svg';
+const svg=$('#bench');
+const RS=100,EMAX=20,VT=.02585,NI=2;
+const T={'S+':[80,54],'S-':[190,54],Ka:[546,83],Kb:[622,83],p:[330,212],n:[470,212],'V-':[90,366],V1:[175,366],V20:[260,366],'A+':[440,366],'A-':[560,366],'U+':[765,366],'U-':[885,366]};
+const TN={'S+':'supply +','S-':'supply −',Ka:'key',Kb:'key',p:'diode p',n:'diode n','V-':'voltmeter −',V1:'voltmeter 1.5 V',V20:'voltmeter 20 V','A+':'milliammeter +','A-':'milliammeter −','U+':'microammeter +','U-':'microammeter −'};
+const MET={V1:{full:1.5,n:60,lc:.025,lab:10,u:'V',d:3},V20:{full:20,n:40,lc:.5,lab:2,u:'V',d:1},A:{full:15,n:60,lc:.25,lab:4,u:'mA',d:2},U:{full:100,n:50,lc:2,lab:5,u:'μA',d:0}};
+const BOX={V:{x:30,name:'Voltmeter',sub:'0–1.5 V / 0–20 V'},A:{x:355,name:'Milliammeter',sub:'0–15 mA'},U:{x:680,name:'Microammeter',sub:'0–100 μA'}};
+const STEPS=[
+ ['wiredF','Wire the forward-bias circuit','Supply + → key → milliammeter (+ to −) → diode p → n → supply −. Voltmeter (1.5 V range) across the diode, + to p.'],
+ ['fwd','Take forward readings','Insert the key. Turn the knob up in small steps; read V on the voltmeter and I on the milliammeter each time.'],
+ ['wiredR','Rewire for reverse bias','Turn the knob to zero and take the key out. Reverse the diode (n towards supply +), use the microammeter and the voltmeter’s 20 V range.'],
+ ['rev','Take reverse readings','Raise the voltage in steps of about 1 V; read V and I (μA) each time.'],
+ ['tables','Fill in and check the tables','At least 8 forward and 6 reverse readings.'],
+ ['knee','Read the knee voltage from the graph','Where the forward current starts to rise steeply.']];
+
+const blankR=()=>Array.from({length:12},()=>({v:'',i:''}));
+const newD=()=>({Vj1:+(.5+Math.random()*.12).toFixed(3),rs:+(40+Math.random()*30).toFixed(1),la:+(.5+Math.random()*.5).toFixed(2),lb:+(.05+Math.random()*.06).toFixed(3)});
+const fresh=()=>Object.assign({wires:[],K:false,E:0,rowsF:blankR(),rowsR:blankR(),res:{k:''},assist:false,done:{},seen:[],log:[],hist:[],selA:'A'},newD());
+let S,pending=null,said={},R={},ang={V:0,A:0,U:0},vel={V:0,A:0,U:0};
+
+const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+const fmt=(n,d=2)=>(+n).toFixed(d);
+function say(t,k='',once){if(once){if(said[once])return;said[once]=1}
+ if(S.log[0]&&S.log[0].t===t)return;S.log.unshift({t,k});S.log=S.log.slice(0,6);renderLog()}
+function renderLog(){const ul=$('#log');ul.replaceChildren(...S.log.map(m=>{const li=document.createElement('li');li.textContent=m.t;if(m.k)li.className=m.k;return li}))}
+
+const Is=()=>1e-3/Math.exp(S.Vj1/(NI*VT));
+function dI(v){const is=Is(),x=Math.min(v,1.2)/(NI*VT),ex=Math.exp(x);let i=is*(ex-1),g=is*ex/(NI*VT);
+ if(v<0){i+=(S.la*v-S.lb*v*v)*1e-6;g+=(S.la-2*S.lb*v)*1e-6}else{i+=S.la*v*1e-6;g+=S.la*1e-6}return [i,g]}
+const vAt=I=>NI*VT*Math.log(I/Is()+1)+I*S.rs;
+
+function post(g,x,y,on){
+ el('ellipse',{cx:x+2,cy:y+6,rx:10,ry:5,fill:'#000',opacity:.3},g);
+ el('rect',{x:x-6,y:y-2,width:12,height:7,fill:'#9a7f05'},g);
+ el('ellipse',{cx:x,cy:y+5,rx:6,ry:3,fill:'#7a6404'},g);
+ el('ellipse',{cx:x,cy:y-2,rx:on?11:8.5,ry:on?7:5.5,fill:on?'#fff7b0':'url(#gPost)',stroke:on?'#fff':'#806800','stroke-width':on?2.5:1},g);
+ el('ellipse',{cx:x,cy:y-2,rx:2.5,ry:1.6,fill:'#6b5600'},g)}
+{const g=$('#keys'),s=el('g',{filter:'url(#sh)'},g);
+ el('path',{d:'M520 92 L532 72 H652 L640 92 Z',fill:'#2a2a2c'},s);el('rect',{x:520,y:92,width:120,height:16,fill:'#121214'},s);
+ el('path',{d:'M640 92 L652 72 V88 L640 108 Z',fill:'#000'},s);
+ el('path',{d:'M534 90 L542 76 H576 L568 90 Z',fill:'url(#gBrass)'},s);el('path',{d:'M592 90 L600 76 H634 L626 90 Z',fill:'url(#gBrass)'},s);
+ el('text',{x:586,y:62,'font-size':14,'font-weight':600,fill:'#333','text-anchor':'middle'},g).textContent='Key K';
+ el('g',{id:'plugK','data-key':'K',style:'cursor:pointer'},g)}
+function drawKey(){const g=$('#plugK'),x=584,y=84;g.replaceChildren();
+ el('rect',{x:x-14,y:y-36,width:28,height:46,fill:'transparent'},g);
+ if(S.K){el('ellipse',{cx:x+3,cy:y+3,rx:9,ry:4,fill:'#000',opacity:.35},g);el('ellipse',{cx:x,cy:y,rx:7,ry:3.5,fill:'url(#gBrass)'},g);
+  el('rect',{x:x-7,y:y-24,width:14,height:24,fill:'url(#gPen)'},g);el('ellipse',{cx:x,cy:y-24,rx:7,ry:3.5,fill:'#3a3a3a'},g)}
+ else{el('path',{d:`M${x-5} ${y+4} L${x-1} ${y-8} H${x+5} L${x+1} ${y+4} Z`,fill:'#0a0a0a'},g);
+  el('ellipse',{cx:672,cy:112,rx:7,ry:3.5,fill:'url(#gBrass)'},g);el('rect',{x:656,y:100,width:24,height:13,rx:3,fill:'url(#gPen)'},g)}
+ el('title',{},g).textContent=S.K?'Take the key out':'Insert the key'}
+function drawKnob(){const g=$('#knob');g.replaceChildren();const a=-135+S.E/EMAX*270;
+ el('circle',{cx:182,cy:128,r:28,fill:'#1d2126'},g);
+ for(let k=0;k<=10;k++){const t=(-135+k*27-90)*Math.PI/180;el('line',{x1:182+30*Math.cos(t),y1:128+30*Math.sin(t),x2:182+35*Math.cos(t),y2:128+35*Math.sin(t),stroke:'#cfd5db','stroke-width':1},g)}
+ el('circle',{cx:182,cy:128,r:22,fill:'url(#gKnob)',stroke:'#000'},g);
+ el('line',{x1:182,y1:128,x2:182,y2:110,stroke:'#fff','stroke-width':3,'stroke-linecap':'round',transform:`rotate(${a} 182 128)`},g)}
+const PIV=b=>[BOX[b].x+145,540];
+function arcPt(c,r,f){const a=(-45+90*f)*Math.PI/180;return [c[0]+r*Math.sin(a),c[1]-r*Math.cos(a)]}
+{const g=$('#meters');for(const b in BOX){const x=BOX[b].x,w=290,s=el('g',{filter:'url(#sh)'},g);
+  el('path',{d:`M${x} 380 L${x+18} 352 H${x+w+18} L${x+w} 380 Z`,fill:'#4a4a4d'},s);
+  el('path',{d:`M${x+w} 380 L${x+w+18} 352 V560 L${x+w} 588 Z`,fill:'#0d0d0f'},s);
+  el('rect',{x,y:380,width:w,height:208,rx:4,fill:'url(#gGal)'},s);
+  const k=el('g',{'data-meter':b,style:'cursor:pointer'},g);
+  el('rect',{x:x+14,y:394,width:w-28,height:162,rx:6,fill:'url(#gFace)',stroke:'#888'},k);
+  const c=PIV(b),scales=b==='V'?[['V1',122,1],['V20',92,-1]]:[[b,122,1]];
+  for(const [m,r,dir] of scales){const M=MET[m];
+   for(let d=0;d<=M.n;d++){const f=d/M.n,big=d%M.lab===0,p1=arcPt(c,r,f),p2=arcPt(c,r+dir*(big?10:5),f);
+    el('line',{x1:p1[0],y1:p1[1],x2:p2[0],y2:p2[1],stroke:'#222','stroke-width':big?1.2:.6},k);
+    if(d%(M.lab*(m==='V20'?5:m==='A'?3:m==='U'?2:1))===0){const q=arcPt(c,r+dir*(dir>0?20:-14),f);el('text',{x:q[0],y:q[1]+4,'font-size':10,'text-anchor':'middle',fill:'#222'},k).textContent=+(d*M.lc).toFixed(2)}}
+   const a=arcPt(c,r,0),z=arcPt(c,r,1);el('path',{d:`M${a[0]} ${a[1]} A${r} ${r} 0 0 1 ${z[0]} ${z[1]}`,fill:'none',stroke:'#222','stroke-width':.8},k)}
+  el('text',{x:c[0],y:518,'font-size':22,'font-weight':800,fill:'#2a2a2a','text-anchor':'middle'},k).textContent=b==='V'?'V':b==='A'?'mA':'μA';
+  el('line',{id:'nd'+b,x1:c[0],y1:c[1],x2:c[0],y2:c[1]-128,stroke:'#e0362c','stroke-width':2,'stroke-linecap':'round'},k);
+  el('circle',{cx:c[0],cy:c[1],r:7,fill:'#2a2a2a'},k);
+  el('rect',{x:x+14,y:394,width:w-28,height:162,rx:6,fill:'url(#gLens)',opacity:.6},k);
+  el('text',{x:x+w/2,y:606,'font-size':13,'font-weight':700,fill:'#333','text-anchor':'middle'},g).textContent=`${BOX[b].name} (${BOX[b].sub})`;
+  el('title',{},k).textContent='Show this meter in the magnified view'}
+ for(const [t,l] of [['V-','−'],['V1','1.5 V'],['V20','20 V'],['A+','+'],['A-','−'],['U+','+'],['U-','−']])el('text',{x:T[t][0],y:T[t][1]-16,'font-size':13,'font-weight':800,fill:l==='+'?'#b3261e':'#1a1a1a','text-anchor':'middle'},g).textContent=l}
+
+function drawTerms(){const g=$('#terms');g.replaceChildren();
+ for(const k in T){const [x,y]=T[k];post(g,x,y,pending===k);const h=el('circle',{cx:x,cy:y,r:16,fill:'transparent','data-t':k,style:'cursor:crosshair'},g);el('title',{},h).textContent='Terminal: '+TN[k]}}
+function wpath(p,q){const dx=q[0]-p[0],dy=q[1]-p[1],s=40+Math.hypot(dx,dy)*.15;const y1=Math.min(p[1]+s,632),y2=Math.min(q[1]+s,632);return `M${p[0]} ${p[1]-2} C${p[0]} ${y1} ${q[0]} ${y2} ${q[0]} ${q[1]-2}`}
+function drawWires(){const g=$('#wires');g.replaceChildren();
+ S.wires.forEach((w,i)=>{const d=wpath(T[w[0]],T[w[1]]);
+  el('path',{d,fill:'none',stroke:'#000','stroke-width':5,opacity:.22,transform:'translate(4 6)'},g);
+  el('path',{d,fill:'none',stroke:'#8d8d8a','stroke-width':5.2,'stroke-linecap':'round'},g);
+  el('path',{d,fill:'none',stroke:'#fbfbf9','stroke-width':3.4,'stroke-linecap':'round'},g);
+  const h=el('path',{d,fill:'none',stroke:'transparent','stroke-width':16,'data-w':i,style:'cursor:pointer'},g);el('title',{},h).textContent='Click to remove this wire'})}
+
+function nets(key){const p={};const f=x=>{while(p[x]!==x)x=p[x];return x};const u=(a,b)=>{a=f(a);b=f(b);if(a!==b)p[a]=b};
+ for(const k of Object.keys(T))p[k]=k;S.wires.forEach(w=>u(w[0],w[1]));if(key&&S.K)u('Ka','Kb');return f}
+function perms(a){return a.length<2?[a]:a.flatMap((x,i)=>perms([...a.slice(0,i),...a.slice(i+1)]).map(r=>[x,...r]))}
+function chain(n,from,to,els){for(const order of perms(els))for(let m=0;m<1<<order.length;m++){let cur=from,ok=true;const seen=new Set([from]);
+  order.forEach((e,i)=>{if(!ok)return;const [a,b]=(m>>i)&1?[e[1],e[0]]:e;if(n(a)!==cur){ok=false;return}const nx=n(b);if(i<order.length-1){if(seen.has(nx)||nx===to){ok=false;return}seen.add(nx)}cur=nx});
+  if(ok&&cur===to)return order.map((e,i)=>(m>>i)&1?[e[1],e[0]]:e)}
+ return null}
+function wired(k){return S.wires.some(w=>w.includes(k))}
+function topo(){const n=nets(false),is=[];const res={mode:null,am:null,vr:null};
+ if(n('S+')===n('S-'))is.push('The supply terminals are joined directly (a short circuit). Remove that wire.');
+ const am=wired('U+')||wired('U-')?(wired('A+')||wired('A-')?null:'U'):(wired('A+')||wired('A-')?'A':null);
+ if(!am)is.push(wired('A+')&&wired('U+')?'Use only one ammeter: the milliammeter for forward bias or the microammeter for reverse bias.':'Put an ammeter in the series loop: supply + → key → ammeter (+ to −) → diode → supply −.');
+ else{const at=am==='A'?['A+','A-']:['U+','U-'];const c=chain(n,n('S+'),n('S-'),[['Ka','Kb'],at,['p','n']]);
+  if(!c)is.push('Series loop: supply + → key → ammeter → diode → supply −, all one after another.');
+  else{const dd=c.find(e=>e.includes('p')),aa=c.find(e=>e.includes(at[0]));res.mode=dd[0]==='p'?'F':'R';res.am=am;
+   if(aa[0]!==at[0])is.push(`The ${am==='A'?'milli':'micro'}ammeter is the wrong way round: current must go in at its + terminal (the side towards supply +).`)}}
+ const vr=wired('V1')?(wired('V20')?null:'V1'):(wired('V20')?'V20':null);
+ if(!vr)is.push(wired('V1')?'Use only one voltmeter range: wire either the 1.5 V or the 20 V terminal, not both.':'Connect the voltmeter across the diode: − terminal to one side, 1.5 V or 20 V terminal to the other.');
+ else{const vs=new Set([n('V-'),n(vr)]),ds=new Set([n('p'),n('n')]);
+  if(!(vs.size===2&&[...vs].every(x=>ds.has(x))))is.push('The voltmeter must be connected directly across the diode (parallel to it), not in the series loop.');
+  else{res.vr=vr;if(res.mode){const hi=res.mode==='F'?'p':'n';if(n(vr)!==n(hi))is.push(`The voltmeter is the wrong way round: its + (${vr==='V1'?'1.5 V':'20 V'}) terminal must go to the diode’s ${hi} side, which is at the higher potential.`)}}}
+ return {is,...res}}
+function solve(){const f=nets(true),id={};let N=0;const nd=k=>{const r=k==='k'?'k':f(k);if(!(r in id))id[r]=N++;return id[r]};
+ const lin=[];const res=(a,b,r)=>lin.push([nd(a),nd(b),1/r]);
+ const sp=nd('S+'),sm=nd('S-'),pp=nd('p'),kk=nd('k'),nn=nd('n');
+ res('S+','S-',RS);res('V-','V1',1e8);res('V-','V20',1e8);res('A+','A-',5);res('U+','U-',1000);res('k','n',S.rs);
+ for(const k of Object.keys(T))nd(k);
+ let vj=.3,V=null;
+ for(let it=0;it<200;it++){const [i0,g0]=dI(vj);const A=Array.from({length:N},()=>new Float64Array(N+1));for(let i=0;i<N;i++)A[i][i]=1e-9;
+  const st=(a,b,g)=>{if(a===b)return;A[a][a]+=g;A[b][b]+=g;A[a][b]-=g;A[b][a]-=g};
+  for(const [a,b,g] of lin)st(a,b,g);st(pp,kk,g0);const ieq=i0-g0*vj;if(pp!==kk){A[pp][N]-=ieq;A[kk][N]+=ieq}
+  if(sp!==sm){A[sp][N]+=S.E/RS;A[sm][N]-=S.E/RS}
+  for(let c=0;c<N;c++){let p=c;for(let r=c+1;r<N;r++)if(Math.abs(A[r][c])>Math.abs(A[p][c]))p=r;[A[c],A[p]]=[A[p],A[c]];const d=A[c][c];
+   for(let r=0;r<N;r++){if(r===c)continue;const m=A[r][c]/d;if(m)for(let q=c;q<=N;q++)A[r][q]-=m*A[c][q]}}
+  V=i=>A[i][N]/A[i][i];let nv=V(pp)-V(kk);const dv=nv-vj;if(dv>.05&&nv>.35)nv=vj+.05;const done=Math.abs(nv-vj)<1e-9;vj=nv;if(done)break}
+ const v=k=>V(nd(k));
+ return {V1:v('V1')-v('V-'),V20:v('V20')-v('V-'),IA:(v('A+')-v('A-'))/5*1e3,IU:(v('U+')-v('U-'))/1000*1e6,Is:(S.E-(v('S+')-v('S-')))/RS}}
+
+function update(){R=solve();const t=topo(),ok=t.is.length===0;
+ const fr={V:Math.abs(R.V1/1.5)>=Math.abs(R.V20/20)?R.V1/1.5:R.V20/20,A:R.IA/15,U:R.IU/100};R.fr=fr;
+ if(S.K){
+  if(nets(false)('S+')===nets(false)('S-'))say('The supply is shorted; its protective resistor is getting hot. Remove the wire joining its terminals.','warn','short'+S.wires.length);
+  for(const [m,name] of [['V','voltmeter'],['A','milliammeter'],['U','microammeter']]){
+   if(fr[m]>1.04)say(`The ${name} needle is hard against the stop: ${m==='U'?'too much current for the microammeter. For forward bias use the milliammeter.':m==='V'?'too much voltage for this range. Turn the knob down, or use the 20 V range for reverse bias.':'turn the knob down.'}`,'warn','over'+m+Math.round(S.E));
+   if(fr[m]<-.03)say(`The ${name} needle is trying to go below zero: it’s connected the wrong way round. Swap the wires on its terminals.`,'warn','neg'+m+S.wires.length)}
+  if(ok&&t.mode==='R'&&t.am==='A'&&S.E>2)say('In reverse bias the current is only microamperes: the milliammeter hardly moves. Use the microammeter.','','ra');
+  if(ok&&t.mode==='F'&&t.vr==='V20'&&S.E>.5)say('For forward bias use the voltmeter’s 1.5 V range: the voltages are small and you need the finer least count (0.025 V).','','fv');
+  if(ok&&fr.V>=-.01&&fr.V<=1.02&&fr[t.am]>=-.01&&fr[t.am]<=1.02){const vM=MET[t.vr],aM=MET[t.am],vv=t.vr==='V1'?R.V1:R.V20,ii=t.am==='A'?R.IA:R.IU;
+   const key=t.mode+t.vr+t.am+Math.round(vv/vM.lc*4);if(!S.seen.some(s=>s.k===key)){S.seen.push({k:key,m:t.mode,vr:t.vr,am:t.am,v:+vv.toFixed(4),i:+ii.toFixed(4)});if(S.seen.length>500)S.seen.shift()}}}
+ const nF=new Set(S.seen.filter(s=>s.m==='F').map(s=>s.k)).size;
+ $('#status').innerHTML=`<span>Key ${S.K?'<b>in</b>':'out'} · ${t.mode?`circuit: <b>${t.mode==='F'?'forward':'reverse'} bias</b>`:'circuit not complete'}</span>`;
+ drawKnob();drawKey();drawWires();drawTerms();drawInsets(t);steps(t);save()}
+function steps(t){const d=S.done,sf=S.seen.filter(s=>s.m==='F'&&s.vr==='V1'&&s.am==='A'),sr=S.seen.filter(s=>s.m==='R'&&s.vr==='V20'&&s.am==='U');
+ const ok=t.is.length===0;
+ const lv={wiredF:(ok&&t.mode==='F')||sf.length>0,fwd:sf.filter(s=>s.i>2).length>0,wiredR:(ok&&t.mode==='R')||sr.length>0,rev:sr.filter(s=>s.v>4).length>0,tables:!!d.tables,knee:!!d.knee};let cur=false;
+ $('#steps').innerHTML=STEPS.map(([k,tt,h],n)=>{const dn=lv[k];let c=dn?'done':'';if(!dn&&!cur){cur=true;c='cur'}return `<li class="${c}"><b>${dn?'✓':n+1}</b><span>${tt}${c==='cur'?`<small>${h}</small>`:''}</span></li>`}).join('')}
+function save(){try{localStorage.setItem('mb8',JSON.stringify(S))}catch(e){}}
+
+function strip(x0,y0,clip,m,val,title){const g=$('#insets'),M=MET[m],c0=x0+145,dv=val/M.lc;
+ el('text',{x:x0,y:y0-8,'font-size':13,'font-weight':700,fill:'#2e2e2e'},g).textContent=title;
+ el('rect',{x:x0+3,y:y0+4,width:290,height:70,rx:8,fill:'#000',opacity:.25},g);
+ const k=el('g',{'clip-path':`url(#${clip})`},g);el('rect',{x:x0,y:y0,width:290,height:70,fill:'#fbfaf5'},k);
+ const lo=Math.max(0,Math.floor(dv-8)),hi=Math.min(M.n,Math.ceil(dv+8));
+ for(let d=lo;d<=hi;d++){const x=c0+(d-dv)*20,big=d%M.lab===0;el('line',{x1:x,y1:y0,x2:x,y2:y0+(big?24:d%(M.lab/2)===0&&M.lab%2===0?17:11),stroke:'#222','stroke-width':big?1.5:.9},k);
+  if(big)el('text',{x,y:y0+44,'font-size':15,'font-weight':600,'text-anchor':'middle',fill:'#222'},k).textContent=+(d*M.lc).toFixed(3)}
+ el('line',{x1:c0,y1:y0,x2:c0,y2:y0+70,stroke:'#e0362c','stroke-width':1.8},k);
+ el('text',{x:x0+284,y:y0+64,'font-size':11,fill:'#666','text-anchor':'end'},k).textContent=`${M.u} · 1 div = ${M.lc} ${M.u}`;
+ el('rect',{x:x0,y:y0,width:290,height:70,fill:'url(#gLens)'},k);
+ el('rect',{x:x0,y:y0,width:290,height:70,rx:8,fill:'none',stroke:'#2b2b2d','stroke-width':3},g)}
+function drawInsets(t){$('#insets').replaceChildren();const vr=t.vr||(wired('V20')?'V20':'V1');
+ const vv=Math.max(0,Math.min(MET[vr].full*1.05,vr==='V1'?R.V1:R.V20));
+ strip(690,46,'clipIV',vr,vv,`Voltmeter, ${vr==='V1'?'1.5 V':'20 V'} scale (magnified)`);
+ const am=t.am||S.selA,ia=Math.max(0,Math.min(MET[am].full*1.05,am==='A'?R.IA:R.IU));
+ strip(690,156,'clipIA',am,ia,`${am==='A'?'Milliammeter':'Microammeter'} (magnified)`);
+ if(S.assist){const g=$('#insets');el('text',{x:835,y:252,'font-size':14,'font-weight':700,fill:'#1a1a1a','text-anchor':'middle'},g).textContent=`V = ${fmt(vv,3)} V · I = ${fmt(ia,am==='A'?3:1)} ${MET[am].u}`}}
+
+const still=matchMedia('(prefers-reduced-motion: reduce)');
+function tick(){for(const m of ['V','A','U']){const f=R.fr?R.fr[m]:0,t=Math.max(-.08,Math.min(1.08,f))*90-45;
+  if(still.matches)ang[m]=t;else{vel[m]+=(t-ang[m])*.08;vel[m]*=.78;ang[m]+=vel[m]}
+  const c=PIV(m);$('#nd'+m).setAttribute('transform',`rotate(${ang[m].toFixed(2)} ${c[0]} ${c[1]})`)}
+ requestAnimationFrame(tick)}
+
+const pt=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())};
+function push(){S.hist.push(JSON.stringify(S.wires));S.hist=S.hist.slice(-40)}
+const clearPend=()=>{pending=null;$('#rubber').setAttribute('d','');drawTerms()};
+svg.addEventListener('pointerdown',e=>{const t=e.target,ds=t.dataset;
+ if(ds.t){e.preventDefault();if(!pending){pending=ds.t;drawTerms();return}if(pending===ds.t){clearPend();return}
+  const a=pending,b=ds.t;pending=null;$('#rubber').setAttribute('d','');
+  if(S.wires.some(w=>(w[0]===a&&w[1]===b)||(w[0]===b&&w[1]===a))){say('Those two terminals are already joined.');drawTerms();return}
+  push();S.wires.push([a,b]);say(`Wire: ${TN[a]} → ${TN[b]}.`);update();return}
+ if(ds.w!==undefined){push();S.wires.splice(+ds.w,1);say('Wire removed.');update();return}
+ if(pending)clearPend();
+ const g=t.closest('[data-key],[data-meter]');if(!g)return;
+ if(g.dataset.key){S.K=!S.K;say(S.K?'Key inserted.':'Key taken out.');if(S.K&&S.E>3&&topo().mode==='F')say('Careful: start forward bias with the knob turned down, then raise it slowly.','','start');update();return}
+ if(g.dataset.meter&&g.dataset.meter!=='V'){S.selA=g.dataset.meter;update()}});
+svg.addEventListener('pointermove',e=>{if(pending){const p=pt(e);$('#rubber').setAttribute('d',wpath(T[pending],[p.x,p.y]))}});
+const knob=d=>{S.E=Math.round(Math.max(0,Math.min(EMAX,S.E+d))*1000)/1000;update()};
+document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>knob(+b.dataset.e));
+$('#zero').onclick=()=>{S.E=0;say('Knob turned to zero.');update()};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&pending)clearPend();
+ if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&!(e.target instanceof HTMLInputElement)){e.preventDefault();knob((e.key==='ArrowLeft'?-1:1)*(e.shiftKey?.5:.02))}});
+$('#chk').onclick=()=>{const t=topo();if(!t.is.length)say(`Wiring looks right for ${t.mode==='F'?'forward':'reverse'} bias.`+(t.mode==='F'&&t.vr!=='V1'?' (Use the 1.5 V range for forward bias.)':'')+(t.mode==='R'&&t.am!=='U'?' (Use the microammeter for reverse bias.)':'')+(t.mode==='R'&&t.vr!=='V20'?' (Use the 20 V range for reverse bias.)':''),'good');else say(t.is[0],'warn')};
+$('#undo').onclick=()=>{if(!S.hist.length){say('Nothing to undo.');return}S.wires=JSON.parse(S.hist.pop());say('Undone.');update()};
+$('#assist').onchange=e=>{S.assist=e.target.checked;update()};
+
+const inp=(id,lab,cls)=>`<input class="v ${cls||''}" id="${id}" inputmode="decimal" autocomplete="off" aria-label="${lab}">`;
+function renderTables(){for(const [k,rows] of [['F',S.rowsF],['R',S.rowsR]])$('#tb'+k).innerHTML=rows.map((r,i)=>{const c=r.c||{};
+  return `<tr><td>${i+1}</td><td>${inp(k+i+'v',`${k==='F'?'Forward':'Reverse'} row ${i+1} voltage`,c.v)}</td><td>${inp(k+i+'i',`${k==='F'?'Forward':'Reverse'} row ${i+1} current`,c.i)}</td><td class="st ${r.st||''}">${r.st==='ok'?'✓':r.st==='bad'?'✗':''}</td></tr>`}).join('');
+ S.rowsF.forEach((r,i)=>{$('#F'+i+'v').value=r.v;$('#F'+i+'i').value=r.i});S.rowsR.forEach((r,i)=>{$('#R'+i+'v').value=r.v;$('#R'+i+'i').value=r.i})}
+for(const k of ['F','R'])$('#tb'+k).addEventListener('input',e=>{const n=e.target,m=n.id.match(/^([FR])(\d+)([vi])$/);(m[1]==='F'?S.rowsF:S.rowsR)[+m[2]][m[3]]=n.value;n.classList.remove('ok','bad');save()});
+let goodF=[],goodR=[];
+function checkTables(){const notes=[];goodF=[];goodR=[];
+ for(const [k,rows,vr,am,good,lab] of [['F',S.rowsF,'V1','A',goodF,'Forward'],['R',S.rowsR,'V20','U',goodR,'Reverse']]){const vM=MET[vr],aM=MET[am];
+  rows.forEach((r,i)=>{r.st='';r.c={};if(r.v===''&&r.i==='')return;const N=`${lab} row ${i+1}`,v=parseFloat(r.v),I=parseFloat(r.i);r.st='bad';
+   if(!(v>=0)){notes.push(`${N}: write the voltmeter reading in volts.`);r.c.v='bad';return}
+   const pool=S.seen.filter(s=>s.m===k);
+   if(!pool.length){notes.push(`${N}: you haven’t taken any ${lab.toLowerCase()}-bias readings on the bench yet.`);r.c.v='bad';return}
+   const right=pool.filter(s=>s.vr===vr&&s.am===am);
+   if(!right.length){notes.push(`${N}: take ${lab.toLowerCase()}-bias readings with the ${vr==='V1'?'1.5 V':'20 V'} voltmeter range and the ${am==='A'?'milliammeter':'microammeter'}.`);r.c.v='bad';return}
+   const nearV=right.filter(s=>Math.abs(s.v-v)<=vM.lc*.6+1e-6);
+   if(!nearV.length){notes.push(`${N}: the voltmeter never read ${v} V in your ${lab.toLowerCase()}-bias run. Read it to the nearest division (${vM.lc} V).`);r.c.v='bad';return}
+   r.c.v='ok';
+   if(!(I>=0)){notes.push(`${N}: write the current.`);r.c.i='bad';return}
+   if(!nearV.some(s=>Math.abs(s.i-I)<=aM.lc*.6+1e-6)){notes.push(`${N}: the current doesn’t match the ${am==='A'?'milliammeter':'microammeter'} at that voltage. Read it to the nearest division (${aM.lc} ${aM.u}).`);r.c.i='bad';return}
+   r.c.i='ok';r.st='ok';good.push({v,i:I})})}
+ const dF=new Set(goodF.map(g=>g.v)).size,dR=new Set(goodR.map(g=>g.v)).size,lowF=goodF.filter(g=>g.i<=.25).length,hiF=goodF.filter(g=>g.i>=2).length,maxR=Math.max(0,...goodR.map(g=>g.v));
+ const need=[];if(dF<8)need.push(`${8-dF} more forward reading${8-dF>1?'s':''} (different V)`);else{if(lowF<2)need.push('forward readings before the knee, where I is about 0');if(hiF<3)need.push('forward readings above the knee, with I of 2 mA or more')}
+ if(dR<6)need.push(`${6-dR} more reverse reading${6-dR>1?'s':''} (different V)`);else if(maxR<6)need.push('reverse readings up to at least 6 V');
+ if(!need.length){S.done.tables=1;notes.push('ok|Both tables are complete. Now read the knee voltage from the forward graph.')}
+ else notes.push(`ok|${goodF.length} forward and ${goodR.length} reverse readings correct. Still needed: ${need.join('; ')}.`);
+ renderTables();drawGraphs();
+ $('#notes').innerHTML='';notes.forEach(t=>{const li=document.createElement('li');if(t.startsWith('ok|')){li.className='ok';t=t.slice(3)}li.textContent=t;$('#notes').appendChild(li)});
+ steps(topo());save()}
+function graph(id,pts,xl,yl,xmax,ymax,neg){const g=$(id);g.replaceChildren();const L=neg?24:60,Tp=20,W=380,H=320;
+ const sx=v=>neg?L+W-v/xmax*W:L+v/xmax*W,sy=v=>neg?Tp+v/ymax*H:Tp+H-v/ymax*H;
+ el('rect',{x:L,y:Tp,width:W,height:H,fill:'#f4fbf6',stroke:'#7fbf95'},g);
+ const xs=xmax/10,ys=ymax/10;
+ for(let k=0;k<=10;k++){el('line',{x1:sx(k*xs),y1:Tp,x2:sx(k*xs),y2:Tp+H,stroke:'#9fd3b0','stroke-width':k%5===0?1.2:.5},g);el('line',{x1:L,y1:sy(k*ys),x2:L+W,y2:sy(k*ys),stroke:'#9fd3b0','stroke-width':k%5===0?1.2:.5},g);
+  if(k%2===0){el('text',{x:sx(k*xs),y:neg?Tp-6:Tp+H+16,'font-size':11,'text-anchor':'middle',fill:'currentColor'},g).textContent=(neg&&k?'−':'')+ +(k*xs).toFixed(2);
+   el('text',{x:neg?L+W+6:L-6,y:sy(k*ys)+4,'font-size':11,'text-anchor':neg?'start':'end',fill:'currentColor'},g).textContent=(neg&&k?'−':'')+ +(k*ys).toFixed(1)}}
+ const ps=[...pts].sort((a,b)=>a.v-b.v);
+ if(ps.length>1)el('path',{d:ps.map((p,k)=>(k?'L':'M')+sx(p.v).toFixed(1)+' '+sy(p.i).toFixed(1)).join(''),fill:'none',stroke:'#1f3fa6','stroke-width':1.6},g);
+ for(const p of ps)el('circle',{cx:sx(p.v),cy:sy(p.i),r:4,fill:'#1f3fa6'},g);
+ el('text',{x:L+W/2,y:neg?Tp+H+20:Tp+H+36,'font-size':13,'text-anchor':'middle',fill:'currentColor'},g).textContent=xl;
+ const yx=neg?452:16;el('text',{x:yx,y:Tp+H/2,'font-size':13,'text-anchor':'middle',fill:'currentColor',transform:`rotate(${neg?90:-90} ${yx} ${Tp+H/2})`},g).textContent=yl}
+function drawGraphs(){graph('#gF',goodF,'Forward voltage VF (V)','Forward current IF (mA)',1.5,15,false);graph('#gR',goodR,'Reverse voltage VR (V)','Reverse current IR (μA)',20,50,true)}
+$('#checkt').onclick=checkTables;
+$('#mK').oninput=e=>{S.res.k=e.target.value;e.target.classList.remove('ok','bad');$('#sK').textContent='';save()};
+$('#final').onclick=()=>{checkTables();const v=$('#verdict');v.replaceChildren();const p=t=>{const e=document.createElement('p');e.textContent=t;v.appendChild(e);return e};
+ if(!S.done.tables){p('First complete both tables.').style.color='var(--bad)';return}
+ const k=parseFloat(S.res.k),lo=vAt(.3e-3)-.05,hi=vAt(3e-3)+.05,ok=k>=lo&&k<=hi;
+ $('#mK').classList.toggle('ok',ok);$('#mK').classList.toggle('bad',!ok);$('#sK').className='st '+(ok?'ok':'bad');$('#sK').textContent=ok?'✓':'✗';
+ if(!ok){p('Read the voltage on your forward graph where the curve bends and the current starts rising steeply.').style.color='var(--bad)';return}
+ S.done.knee=1;steps(topo());save();
+ p('Result');p(`Knee voltage ≈ ${fmt(k,2)} V`).className='big';
+ p(`The I–V characteristics of the p-n junction in forward and reverse bias are drawn. For this diode the current reaches 1 mA at ${fmt(vAt(1e-3),2)} V, and in reverse bias only ${fmt(S.la*10+S.lb*100,0)} μA flows at 10 V.`);
+ const btn=document.createElement('button');btn.className='pri';btn.textContent='Practise again with a new diode';btn.onclick=newDiode;v.appendChild(btn)};
+
+function newDiode(){Object.assign(S,newD());S.rowsF=blankR();S.rowsR=blankR();S.res={k:''};S.seen=[];S.done={};said={};
+ $('#mK').value='';$('#mK').classList.remove('ok','bad');$('#sK').textContent='';$('#verdict').replaceChildren();$('#notes').replaceChildren();renderTables();goodF=[];goodR=[];drawGraphs();
+ say('A new diode is on the board.','good');update();scrollTo({top:0,behavior:'smooth'})}
+$('#newx').onclick=newDiode;
+$('#reset').onclick=()=>{S=fresh();said={};pending=null;init();say('Bench cleared. Start by wiring the forward-bias circuit.')};
+
+function init(){$('#assist').checked=S.assist;$('#mK').value=S.res.k||'';renderTables();renderLog();goodF=[];goodR=[];drawGraphs();update()}
+function loadSaved(){try{const d=JSON.parse(localStorage.getItem('mb8'));if(d&&d.wires)return d}catch(e){}return null}
+const start=d=>{S=Object.assign(fresh(),d||{});init();
+ if(!d)say('Start with forward bias: supply + → key → milliammeter + … − → diode p, diode n → supply −. Then the voltmeter (− and 1.5 V) across the diode.')};
+start(loadSaved());
+requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>
