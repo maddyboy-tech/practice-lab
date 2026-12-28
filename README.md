@@ -42,7 +42,6 @@ python -m http.server 8000
 
 Plain HTML, CSS and JavaScript. Each experiment is one self-contained `index.html`, with the apparatus drawn in SVG. Fonts load from Google Fonts, so the pages fall back to system fonts when offline.
 
-Built with Claude (Anthropic) from ideas, testing and corrections by the repository owner.
 
 ## Note
 
