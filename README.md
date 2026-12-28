@@ -2,6 +2,18 @@
 
 Interactive practice benches for the Grade 12 Physics and Chemistry practicals. Set up the apparatus, take readings, fill in the record table and check it. Mistakes are free.
 
+## Screenshots
+
+![Practice Lab home page with cards for the first four physics experiments](screenshots/home.png)
+
+**Salt analysis:** a yellow precipitate in the potassium chromate test.
+
+![Salt analysis bench with a reagent shelf, burner and a test tube holding a yellow precipitate](screenshots/salt-analysis.png)
+
+**Metre bridge:** wire the circuit, then slide the jockey to find the null point.
+
+![Metre bridge bench with a resistance box, battery, galvanometer and magnifier](screenshots/metre-bridge.png)
+
 ## Experiments
 
 | Folder | Practical |
